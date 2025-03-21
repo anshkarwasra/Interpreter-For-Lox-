@@ -1,10 +1,6 @@
 import sys
 
 
-def scanner(fileContents):
-    for content in fileContents:
-        print(content)
-
 def main():
     if len(sys.argv) < 3:
         print("Usage: ./your_program.sh tokenize <filename>", file=sys.stderr)
@@ -25,10 +21,15 @@ def main():
 
     # Uncomment this block to pass the first stage
     if file_contents:
-        scanner(file_contents)
+        raise NotImplementedError("Scanner not implemented")
     else:
         print("EOF  null") # Placeholder, remove this line when implementing the scanner
-
+    for content in file_contents:
+        if content == '(':
+            print(f"LEFT_PAREN {content} null")
+        else:
+            print(f"RIGHT_PAREN {content} null")
+    print("EOF NULL")
 
 if __name__ == "__main__":
     main()
