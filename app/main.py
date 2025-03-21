@@ -15,8 +15,7 @@ def scanner(fileContents):
             except:
                 print('not a bracket')
         print("EOF  null")
-    else:
-        print('no file content found!')
+
 
 def main():
     
