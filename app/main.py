@@ -8,13 +8,12 @@ bracTokenDict = {
     }
 
 def scanner(fileContents):
-    if fileContents:
-        for content in fileContents:
-            try:
-                print(bracTokenDict[content])
-            except:
-                print('not a bracket')
-        print("EOF  null")
+    for content in fileContents:
+        try:
+            print(bracTokenDict[content])
+        except:
+            print('not a bracket')
+    print("EOF  null")
 
 
 def main():
