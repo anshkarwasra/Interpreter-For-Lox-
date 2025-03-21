@@ -29,7 +29,7 @@ def main():
             print(f"LEFT_PAREN {content} null")
         else:
             print(f"RIGHT_PAREN {content} null")
-    print("EOF NULL")
+    print("EOF null")
 
 if __name__ == "__main__":
     main()
