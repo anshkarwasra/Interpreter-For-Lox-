@@ -1,18 +1,26 @@
 import sys
 
-bracTokenDict = {
+TokenDict = {
         '(':"LEFT_PAREN ( null",
         ')':"RIGHT_PAREN ) null",
         '{':"LEFT_BRACE { null",
         '}':"RIGHT_BRACE } null",
+        ',':"COMMA , null",
+        '.':"DOT . null",
+        '-':"MINUS - null",
+        '+':"PLUS + null",
+        ';':"SEMICOLON ; null",
+        '/':"SLASH / null",
+        '*':"STAR * null"
+
     }
 
 def scanner(fileContents):
     for content in fileContents:
         try:
-            print(bracTokenDict[content])
+            print(TokenDict[content])
         except:
-            print('not a bracket')
+            print('not a vaild token!')
     print("EOF  null")
 
 
