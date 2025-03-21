@@ -2,6 +2,13 @@ import sys
 
 
 def main():
+    bracTokenDict = {
+        '(':"LEFT_PAREN ( null",
+        ')':"RIGHT_PAREN ) null",
+        '{':"LEFT_BRACE { null",
+        '}':"RIGHT_BRACE } null",
+    }
+
     if len(sys.argv) < 3:
         print("Usage: ./your_program.sh tokenize <filename>", file=sys.stderr)
         exit(1)
@@ -21,10 +28,10 @@ def main():
 
 
     for content in file_contents:
-        if content == '(':
-            print(f"LEFT_PAREN {content} null")
-        else:
-            print(f"RIGHT_PAREN {content} null")
+        try:
+            print(bracTokenDict[content])
+        except Exception as e:
+            print('not a bracket')
     print("EOF  null")
 
 if __name__ == "__main__":
