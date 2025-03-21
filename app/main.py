@@ -21,7 +21,7 @@ def main():
 
     # Uncomment this block to pass the first stage
     if file_contents:
-        raise NotImplementedError("Scanner not implemented")
+        pass
     else:
         print("EOF  null") # Placeholder, remove this line when implementing the scanner
     for content in file_contents:
