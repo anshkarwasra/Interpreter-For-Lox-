@@ -1,13 +1,25 @@
 import sys
 
-
-def main():
-    bracTokenDict = {
+bracTokenDict = {
         '(':"LEFT_PAREN ( null",
         ')':"RIGHT_PAREN ) null",
         '{':"LEFT_BRACE { null",
         '}':"RIGHT_BRACE } null",
     }
+
+def scanner(fileContents):
+    if fileContents:
+        for content in fileContents:
+            try:
+                print(bracTokenDict[content])
+            except:
+                print('not a bracket')
+        print("EOF  null")
+    else:
+        print('no file content found!')
+
+def main():
+    
 
     if len(sys.argv) < 3:
         print("Usage: ./your_program.sh tokenize <filename>", file=sys.stderr)
@@ -27,12 +39,8 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
 
-    for content in file_contents:
-        try:
-            print(bracTokenDict[content])
-        except Exception as e:
-            print('not a bracket')
-    print("EOF  null")
+    scanner(file_contents)
+    
 
 if __name__ == "__main__":
     main()
