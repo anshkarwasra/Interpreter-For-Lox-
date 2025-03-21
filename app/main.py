@@ -20,7 +20,7 @@ def scanner(fileContents):
         try:
             print(TokenDict[content])
         except:
-            print('not a vaild token!')
+            print(f'[line 1] Error: Unexpected character: {content}')
     print("EOF  null")
 
 
