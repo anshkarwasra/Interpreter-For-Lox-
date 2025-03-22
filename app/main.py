@@ -13,23 +13,25 @@ TokenDict = {
         '/':"SLASH / null",
         '*':"STAR * null",
         "=":"EQUAL = null",
-        "==":"EQUAL_EQUAL == null"
+        "==":"EQUAL_EQUAL == null",
+        "!":"BANG ! null",
+        "!=":"BANG_EQUAL != null"
 
     }
 
 
 def checkForEqualPair(tokenLst):
+    operatorsLst = ['!=','==','<=','>=']
     parsedLst = []
     i = 0
     
     while i < len(tokenLst):
-        # Check if current token and next token are both '='
-        if i < len(tokenLst) - 1 and tokenLst[i] == '=' and tokenLst[i+1] == '=':
-            parsedLst.append("==")
-            i += 2  # Skip both tokens
+        if i < len(tokenLst) - 1 and (tokenLst[i]+tokenLst[i+1] in operatorsLst):
+            parsedLst.append(tokenLst[i]+tokenLst[i+1])
+            i+=2
         else:
             parsedLst.append(tokenLst[i])
-            i += 1  # Move to next token
+            i+=1
             
     return parsedLst
 
@@ -38,7 +40,8 @@ def scanner(fileContents):
     for content in checkForEqualPair(list(fileContents)):
         try:
             print(TokenDict[content])
-        except:
+        except Exception as err:
+            print(err,file=sys.stderr)
             error = True
             lineNo = fileContents.count("\n",0,fileContents.find(content)) + 1
             print(f"[line {lineNo}] Error: Unexpected character: {content}",file=sys.stderr)
