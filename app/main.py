@@ -21,7 +21,7 @@ def scanner(fileContents):
     error = False
     for content in fileContents:
         try:
-            print("the content is :",content)
+            print("the content is :",content,file=sys.stderr)
             print(TokenDict[content])
         except:
             error = True
