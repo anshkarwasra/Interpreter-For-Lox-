@@ -19,7 +19,7 @@ TokenDict = {
 
     }
 
-
+#done
 def checkForEqualPair(tokenLst):
     operatorsLst = ['!=','==','<=','>=']
     parsedLst = []
