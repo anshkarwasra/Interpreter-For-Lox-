@@ -17,11 +17,26 @@ TokenDict = {
 
     }
 
+
+def checkForEqualPair(tokenLst):
+    parsedLst = []
+    i = 0
+    
+    while i < len(tokenLst):
+        # Check if current token and next token are both '='
+        if i < len(tokenLst) - 1 and tokenLst[i] == '=' and tokenLst[i+1] == '=':
+            parsedLst.append("==")
+            i += 2  # Skip both tokens
+        else:
+            parsedLst.append(tokenLst[i])
+            i += 1  # Move to next token
+            
+    return parsedLst
+
 def scanner(fileContents):
     error = False
-    for content in fileContents:
+    for content in checkForEqualPair(list(fileContents)):
         try:
-            print("the content is :",content,file=sys.stderr)
             print(TokenDict[content])
         except:
             error = True
