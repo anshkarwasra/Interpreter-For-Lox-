@@ -16,13 +16,18 @@ TokenDict = {
     }
 
 def scanner(fileContents):
+    error = False
     for content in fileContents:
         try:
             print(TokenDict[content])
         except:
-            print(f'[line 1] Error: Unexpected character: {content}')
-    print("EOF  null")
+            error = True
+            lineNo = fileContents.count("\n",0,fileContents.find(content)) + 1
+            print(f"[line {lineNo}] Error: Unexpected character: {content}",file=sys.stderr)
 
+
+    print("EOF  null")
+    return error
 
 def main():
     
@@ -45,8 +50,10 @@ def main():
     print("Logs from your program will appear here!", file=sys.stderr)
 
 
-    scanner(file_contents)
-    
+    out = scanner(file_contents)
+    if out:
+        sys.exit(65)
+    sys.exit(0)    
 
 if __name__ == "__main__":
     main()
