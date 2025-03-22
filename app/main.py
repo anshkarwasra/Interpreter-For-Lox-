@@ -15,7 +15,11 @@ TokenDict = {
         "=":"EQUAL = null",
         "==":"EQUAL_EQUAL == null",
         "!":"BANG ! null",
-        "!=":"BANG_EQUAL != null"
+        "!=":"BANG_EQUAL != null",
+        "<":"LESS < null",
+        ">":"GREATER > null",
+        ">=":"GREATER_EQUAL >= null",
+        "<=":"LESS_EQUAL <= null"
 
     }
 
