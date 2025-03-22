@@ -19,18 +19,21 @@ TokenDict = {
         "<":"LESS < null",
         ">":"GREATER > null",
         ">=":"GREATER_EQUAL >= null",
-        "<=":"LESS_EQUAL <= null"
+        "<=":"LESS_EQUAL <= null",
+        "/":"SLASH / null"
 
     }
 
 #done
 def checkForEqualPair(tokenLst):
-    operatorsLst = ['!=','==','<=','>=']
+    operatorsLst = ['!=','==','<=','>=','//']
     parsedLst = []
     i = 0
     
     while i < len(tokenLst):
         if i < len(tokenLst) - 1 and (tokenLst[i]+tokenLst[i+1] in operatorsLst):
+            if tokenLst[i]+tokenLst[i+1] == '//':
+                break
             parsedLst.append(tokenLst[i]+tokenLst[i+1])
             i+=2
         else:
