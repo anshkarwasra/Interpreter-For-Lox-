@@ -11,7 +11,8 @@ TokenDict = {
         '+':"PLUS + null",
         ';':"SEMICOLON ; null",
         '/':"SLASH / null",
-        '*':"STAR * null"
+        '*':"STAR * null",
+        "=":"EQUAL = null"
 
     }
 
