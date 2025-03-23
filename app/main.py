@@ -1,5 +1,7 @@
 import sys
 
+ignorableChar = [' ','\t','\n']
+
 TokenDict = {
         '(':"LEFT_PAREN ( null",
         ')':"RIGHT_PAREN ) null",
@@ -46,7 +48,11 @@ def scanner(fileContents):
     error = False
     for content in checkForEqualPair(list(fileContents)):
         try:
-            print(TokenDict[content])
+            if content in ignorableChar:
+                pass
+            else:
+                print(content,file=sys.stderr)
+                print(TokenDict[content])
         except Exception as err:
             print(err,file=sys.stderr)
             error = True
