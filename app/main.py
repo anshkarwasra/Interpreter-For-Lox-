@@ -1,5 +1,12 @@
 import sys
 
+
+def handleTrailingZeros(lexeme):
+    stripedLexeme = lexeme.rstrip('0')
+    if len(stripedLexeme.split('.')[1]) > 0:
+        return stripedLexeme
+    return stripedLexeme + '0'       
+
 class Token:
     def __init__(self, token_type, lexeme, literal, line):
         self.token_type = token_type
@@ -43,6 +50,12 @@ class Scanner:
         self.ignorable_chars = [' ', '\t', '\n']
         self.operators_list = ['!=', '==', '<=', '>=', '//']
     
+    @staticmethod
+    def isDigit(char):
+        return char >= '0' and char <= '9'
+    
+    
+
     def scan_tokens(self):
         """Scan the source and produce tokens"""
         i = 0
@@ -64,8 +77,25 @@ class Scanner:
                 self.add_token(self.source[i] + self.source[i+1])
                 i += 2
             else:
-                # Handle single character tokens and string tokens
-                if self.source[i] == '"':
+                # Handle single character tokens 
+                if self.isDigit(self.source[i]):
+                    num = ''
+                    while i < len(self.source) and  self.isDigit(self.source[i]):
+                        num += self.source[i]
+                        i +=1
+                    if i < len(self.source) - 1 and (self.source[i] == '.' and self.isDigit(self.source[i+1])):
+                        num += '.'
+                        i+=1
+                        while i < len(self.source) and  self.isDigit(self.source[i]):
+                            num += self.source[i]
+                            i +=1
+                    if i < len(self.source) and self.source[i] == '\n':
+                        self.current_line +=1
+                        i +=1
+                    self.add_token(num)
+                
+
+                elif self.source[i] == '"':
                     strLetral = f'{self.source[i]}'
                     i+=1
                     while i < len(self.source) and self.source[i] != '"':
@@ -98,6 +128,13 @@ class Scanner:
         if lexeme in self.ignorable_chars:
             return
         
+        if self.isDigit(lexeme[0]):
+            if '.' in lexeme:
+                self.tokens.append(Token("NUMBER",lexeme,f"{handleTrailingZeros(lexeme)}",self.current_line))
+            else:
+                self.tokens.append(Token("NUMBER",lexeme,f"{lexeme}.0",self.current_line))
+            return
+
         if lexeme[0] == '"':
             print(lexeme,"this is in add_token",file=sys.stderr)
             if lexeme[0] == lexeme[len(lexeme)-1]:
