@@ -110,7 +110,12 @@ class Scanner:
                     except Exception as err:
                         self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string.")
                     
-                    
+                elif self.source[i] in 'abcdefghijklmnopqrstuvwxyz_':
+                    identifier = ''
+                    while i < len(self.source) and self.source[i] != ' ' and self.source[i] not in self.token_types:
+                        identifier += self.source[i]
+                        i +=1
+                    self.add_token(identifier)
 
                 else:
                     if self.source[i] == '\n':
@@ -148,7 +153,10 @@ class Scanner:
             token_type = self.token_types[lexeme]
             self.tokens.append(Token(token_type, lexeme, "null", self.current_line))
         else:
-            self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
+            if lexeme[0] in 'abcdefghijklmnopqrstuvwxyz_':
+                self.tokens.append(Token("IDENTIFIER",lexeme,"null",self.current_line))
+            else:
+                self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
 def main():
     if len(sys.argv) < 3:
