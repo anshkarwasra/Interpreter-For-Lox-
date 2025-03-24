@@ -1,89 +1,117 @@
 import sys
 
-class parseTokens():
-    def __init__(self,fileOut):
-        self.tokenisedLst = []
-        self.rawFileContent = fileOut
-        self.logLst = []
-        self.errorLogs = []
-        self.TokenDict = {
-        '(':"LEFT_PAREN ( null",
-        ')':"RIGHT_PAREN ) null",
-        '{':"LEFT_BRACE { null",
-        '}':"RIGHT_BRACE } null",
-        ',':"COMMA , null",
-        '.':"DOT . null",
-        '-':"MINUS - null",
-        '+':"PLUS + null",
-        ';':"SEMICOLON ; null",
-        '/':"SLASH / null",
-        '*':"STAR * null",
-        "=":"EQUAL = null",
-        "==":"EQUAL_EQUAL == null",
-        "!":"BANG ! null",
-        "!=":"BANG_EQUAL != null",
-        "<":"LESS < null",
-        ">":"GREATER > null",
-        ">=":"GREATER_EQUAL >= null",
-        "<=":"LESS_EQUAL <= null",
-        "/":"SLASH / null"
-    }
-        self.ignorableChar = [' ','\t','\n']
-        # Store token positions with line numbers
-        self.tokenPositions = []
+class Token:
+    def __init__(self, token_type, lexeme, literal, line):
+        self.token_type = token_type
+        self.lexeme = lexeme
+        self.literal = literal
+        self.line = line
     
-    def prepareLogs(self):
-        for i, token in enumerate(self.tokenisedLst):
-            try:
-                if token in self.ignorableChar:
-                    pass
-                else:
-                    self.logLst.append(self.TokenDict[token])
-            except Exception as e:
-                # Use the stored line number instead of calculating it here
-                lineNo = self.tokenPositions[i]
-                self.errorLogs.append(f"[line {lineNo}] Error: Unexpected character: {token}")
-        self.logLst.append("EOF  null")
+    def __str__(self):
+        return f"{self.token_type} {self.lexeme} {self.literal}"
 
-    def prepareTokens(self):
-        operatorsLst = ['!=','==','<=','>=','//']
-        i = 0
-        current_line = 1
+class Scanner:
+    def __init__(self, source):
+        self.source = source
+        self.tokens = []
+        self.error_logs = []
+        self.current_line = 1
         
-        while i < len(self.rawFileContent):
-            # Track the current line number for each token
-            if i < len(self.rawFileContent) - 1 and (self.rawFileContent[i]+self.rawFileContent[i+1] in operatorsLst):
-                if self.rawFileContent[i]+self.rawFileContent[i+1] == '//':
-                    # ignoring the comments 
+        # Define token types
+        self.token_types = {
+            '(': "LEFT_PAREN",
+            ')': "RIGHT_PAREN",
+            '{': "LEFT_BRACE",
+            '}': "RIGHT_BRACE",
+            ',': "COMMA",
+            '.': "DOT",
+            '-': "MINUS",
+            '+': "PLUS",
+            ';': "SEMICOLON",
+            '/': "SLASH",
+            '*': "STAR",
+            '=': "EQUAL",
+            '==': "EQUAL_EQUAL",
+            '!': "BANG",
+            '!=': "BANG_EQUAL",
+            '<': "LESS",
+            '>': "GREATER",
+            '>=': "GREATER_EQUAL",
+            '<=': "LESS_EQUAL"
+        }
+        
+        self.ignorable_chars = [' ', '\t', '\n']
+        self.operators_list = ['!=', '==', '<=', '>=', '//']
+    
+    def scan_tokens(self):
+        """Scan the source and produce tokens"""
+        i = 0
+        
+        while i < len(self.source):
+            # Check for two-character operators
+            if i < len(self.source) - 1 and (self.source[i] + self.source[i+1] in self.operators_list):
+                if self.source[i] + self.source[i+1] == '//':
+                    # Skip comments
                     i += 2
-                    while i < len(self.rawFileContent) and self.rawFileContent[i] != '\n':
+                    while i < len(self.source) and self.source[i] != '\n':
                         i += 1
-                    if i < len(self.rawFileContent) and self.rawFileContent[i] == '\n':
-                        current_line += 1
+                    if i < len(self.source) and self.source[i] == '\n':
+                        self.current_line += 1
                         i += 1
                     continue
-                self.tokenisedLst.append(self.rawFileContent[i]+self.rawFileContent[i+1])
-                self.tokenPositions.append(current_line)
+                
+                # Handle two-character tokens
+                self.add_token(self.source[i] + self.source[i+1])
                 i += 2
             else:
-                # Track newlines to maintain correct line count
-                if self.rawFileContent[i] == '\n':
-                    current_line += 1
-                
-                self.tokenisedLst.append(self.rawFileContent[i])
-                self.tokenPositions.append(current_line)
-                i += 1
+                # Handle single character tokens and string tokens
+                if self.source[i] == '"':
+                    strLetral = f'{self.source[i]}'
+                    i+=1
+                    while i < len(self.source) and self.source[i] != '"':
+                        strLetral += self.source[i]
+                        i+=1
+                    try:
+                        strLetral += self.source[i]
+                        if i < len(self.source) and self.source[i] == '\n':
+                            self.current_line +=1
+                        self.add_token(strLetral)
+                        i+=1
+                    except Exception as err:
+                        self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string.")
+                    
+                    
 
-    def printLogs(self):
-        for err in self.errorLogs:
-            print(err,file=sys.stderr)
+                else:
+                    if self.source[i] == '\n':
+                        self.current_line += 1
+                    self.add_token(self.source[i])
+                    i += 1
         
-        for logs in self.logLst:
-            print(logs)
-        if len(self.errorLogs) > 0:
-            sys.exit(65)
+        # Add EOF token
+        self.tokens.append(Token("EOF", "", "null", self.current_line))
+        
+        return self.tokens, self.error_logs
+    
+    def add_token(self, lexeme):
+        """Add a token to the tokens list or add an error if token is not recognized"""
+        if lexeme in self.ignorable_chars:
+            return
+        
+        if lexeme[0] == '"':
+            print(lexeme,"this is in add_token",file=sys.stderr)
+            if lexeme[0] == lexeme[len(lexeme)-1]:
+                token_type = "STRING"
+                self.tokens.append(Token(token_type,lexeme,f"{lexeme[1:len(lexeme)-1]}",self.current_line))  
+            else:
+                self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string")
+            return 
+
+        if lexeme in self.token_types:
+            token_type = self.token_types[lexeme]
+            self.tokens.append(Token(token_type, lexeme, "null", self.current_line))
         else:
-            sys.exit(0)
+            self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
 def main():
     if len(sys.argv) < 3:
@@ -100,10 +128,23 @@ def main():
     with open(filename) as file:
         file_contents = file.read()
 
-    scanInstance = parseTokens(file_contents)
-    scanInstance.prepareTokens()
-    scanInstance.prepareLogs()
-    scanInstance.printLogs()
+    # Create scanner and scan tokens
+    scanner = Scanner(file_contents)
+    tokens, errors = scanner.scan_tokens()
+    
+    # Print errors to stderr
+    for error in errors:
+        print(error, file=sys.stderr)
+    
+    # Print tokens to stdout
+    for token in tokens:
+        print(token)
+    
+    # Exit with appropriate code
+    if errors:
+        sys.exit(65)
+    else:
+        sys.exit(0)
 
 if __name__ == "__main__":
     main()
