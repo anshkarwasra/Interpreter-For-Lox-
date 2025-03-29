@@ -133,7 +133,7 @@ class Scanner:
         if lexeme in self.ignorable_chars:
             return
         
-        if lexeme.lower() in self.reservedKeywords:
+        if lexeme in self.reservedKeywords:
             self.tokens.append(Token(f'{lexeme.upper()}',lexeme,"null",self.current_line))
             return
         if self.isDigit(lexeme[0]):
@@ -156,7 +156,7 @@ class Scanner:
             token_type = self.token_types[lexeme]
             self.tokens.append(Token(token_type, lexeme, "null", self.current_line))
         else:
-            if lexeme[0] in 'abcdefghijklmnopqrstuvwxyz_':
+            if lexeme[0] in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_':
                 self.tokens.append(Token("IDENTIFIER",lexeme,"null",self.current_line))
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
