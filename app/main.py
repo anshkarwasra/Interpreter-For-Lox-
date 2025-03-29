@@ -112,7 +112,7 @@ class Scanner:
                     
                 elif self.source[i].lower() in 'abcdefghijklmnopqrstuvwxyz_':
                     identifier = ''
-                    while i < len(self.source) and self.source[i] != ' ' and self.source[i] not in self.token_types:
+                    while i < len(self.source) and (self.source[i].isalnum() or self.source[i] == '_'):
                         identifier += self.source[i]
                         i +=1
                     self.add_token(identifier)
@@ -132,7 +132,7 @@ class Scanner:
         """Add a token to the tokens list or add an error if token is not recognized"""
         if lexeme in self.ignorable_chars:
             return
-        print('the lexeme is :-',lexeme,file=sys.stderr)
+
         if lexeme in self.reservedKeywords:
             self.tokens.append(Token(f'{lexeme.upper()}',lexeme,"null",self.current_line))
             return
