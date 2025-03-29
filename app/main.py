@@ -156,7 +156,7 @@ class Scanner:
             token_type = self.token_types[lexeme]
             self.tokens.append(Token(token_type, lexeme, "null", self.current_line))
         else:
-            if lexeme[0] in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_':
+            if lexeme[0] in 'abcdefghijklmnopqrstuvwxyz_':
                 self.tokens.append(Token("IDENTIFIER",lexeme,"null",self.current_line))
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
