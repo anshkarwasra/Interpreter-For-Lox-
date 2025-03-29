@@ -46,7 +46,7 @@ class Scanner:
             '>=': "GREATER_EQUAL",
             '<=': "LESS_EQUAL"
         }
-        
+        self.reservedKeywords = ['and','class','else','false','for','fun','if','nil','or','print','return','super','this','true','var','while']
         self.ignorable_chars = [' ', '\t', '\n']
         self.operators_list = ['!=', '==', '<=', '>=', '//']
     
@@ -133,6 +133,9 @@ class Scanner:
         if lexeme in self.ignorable_chars:
             return
         
+        if lexeme.lower() in self.reservedKeywords:
+            self.tokens.append(Token(f'{lexeme.upper()}',lexeme,"null",self.current_line))
+            return
         if self.isDigit(lexeme[0]):
             if '.' in lexeme:
                 self.tokens.append(Token("NUMBER",lexeme,f"{handleTrailingZeros(lexeme)}",self.current_line))
