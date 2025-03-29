@@ -110,7 +110,7 @@ class Scanner:
                     except Exception as err:
                         self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string.")
                     
-                elif self.source[i] in 'abcdefghijklmnopqrstuvwxyz_':
+                elif self.source[i].lower() in 'abcdefghijklmnopqrstuvwxyz_':
                     identifier = ''
                     while i < len(self.source) and self.source[i] != ' ' and self.source[i] not in self.token_types:
                         identifier += self.source[i]
