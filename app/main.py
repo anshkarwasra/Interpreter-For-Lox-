@@ -1,4 +1,37 @@
 import sys
+class Stack:
+    def __init__(self):
+        self.array = []
+    
+    def push(self, eli):
+        self.array.append(eli)
+    
+    def pop(self):
+        if not self.is_empty():
+            return self.array.pop()
+        else:
+            return None
+    
+    def seek(self):
+        if not self.is_empty():
+            return self.array[-1]
+        else:
+            return None
+
+    def is_empty(self):
+        return len(self.array) == 0
+    
+    def matchParen(self):
+        if len(self.array) >= 2 and (self.seek() == ')' and  self.array[-2] == '('):
+            self.array.pop()
+            return True
+        return False
+        
+    
+
+    def size(self):
+        return len(self.array)
+
 
 
 def handleTrailingZeros(lexeme):
@@ -147,7 +180,6 @@ class Scanner():
             return
 
         if lexeme[0] == '"':
-            print(lexeme,"this is in add_token",file=sys.stderr)
             if lexeme[0] == lexeme[len(lexeme)-1]:
                 token_type = "STRING"
                 self.tokens.append(Token(token_type,lexeme,f"{lexeme[1:len(lexeme)-1]}",self.current_line))  
@@ -164,24 +196,61 @@ class Scanner():
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
+class Literal():
+    def __init__(self,literal):
+        self.literal = literal
+    
+    def __str__(self):
+        return self.literal
+
+
+class Expression:
+    def __init__(self, literal=None, unary=None, binary=None, grouping=None):
+        self.literal = literal
+        self.unary = unary
+        self.binary = binary
+        self.grouping = grouping
+
+    def __str__(self):
+        parts = [f'{value}' for name, value in vars(self).items() if value is not None ]
+        return ''.join(parts)
+
+
+class Grouping():
+    def __init__(self,expression):
+        self.exp = expression
+
+    def __str__(self):
+        return f"(group {self.exp})"
 
 class Parser():
     def __init__(self,tokanisedCode):
         self.tokanisedCode = tokanisedCode
         self.literal = ['NUMBER','STRING']
-        self.parsedTokenLst = []
+        self.literalLst = Stack()
+        self.groupLst = Stack()
+        self.unaryLst =  Stack()
+        self.binaryLst = Stack()
+        self.parenStack = Stack()
+
 
     def parseTokens(self):
         for token in self.tokanisedCode:
+            print(token,file=sys.stderr)
             if token.token_type in ["TRUE","FALSE","NIL"]:
-                self.parsedTokenLst.append(token.lexeme) 
+                self.literalLst.push(Literal(token.lexeme))
             elif token.token_type in self.literal:
-                self.parsedTokenLst.append(token.literal)
-            
+                self.literalLst.push(Literal(token.literal))
+            elif token.lexeme == '(' or token.lexeme == ')':
+                self.parenStack.push(token.lexeme)
+                isValid = self.parenStack.matchParen()
+                if isValid:
+                    print('found a valid parenthesis',file=sys.stderr)
+                    self.groupLst.push(Grouping(self.constructExp()))
 
-    def getParsedTokens(self):
-        for parsedToken in self.parsedTokenLst:
-            print(parsedToken)
+        
+    def constructExp(self):
+        return Expression(literal=self.literalLst.pop(),unary=self.unaryLst.pop(),binary=self.binaryLst.pop(),grouping=self.groupLst.pop())
 
 
 def main():
@@ -207,7 +276,8 @@ def main():
     if command == "parse":
         parser = Parser(tokens)
         parser.parseTokens()
-        parser.getParsedTokens()
+        exp = parser.constructExp()
+        print(exp)
     else:
         for error in errors:
             print(error, file=sys.stderr)
