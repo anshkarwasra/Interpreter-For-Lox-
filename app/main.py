@@ -172,7 +172,7 @@ class Parser():
 
     def parseTokens(self):
         for token in self.tokanisedCode:
-            if token.token_type in ["TRUE","FALSE","NIL"]:
+            if token.token_type in ["TRUE","FALSE","NIL","NUMBER"]:
                 self.parsedTokenLst.append(token.lexeme) 
 
     def getParsedTokens(self):
