@@ -168,12 +168,16 @@ class Scanner():
 class Parser():
     def __init__(self,tokanisedCode):
         self.tokanisedCode = tokanisedCode
+        self.literal = ['NUMBER','STRING']
         self.parsedTokenLst = []
 
     def parseTokens(self):
         for token in self.tokanisedCode:
-            if token.token_type in ["TRUE","FALSE","NIL","NUMBER"]:
+            if token.token_type in ["TRUE","FALSE","NIL"]:
                 self.parsedTokenLst.append(token.lexeme) 
+            elif token.token_type in self.literal:
+                self.parsedTokenLst.append(token.literal)
+            
 
     def getParsedTokens(self):
         for parsedToken in self.parsedTokenLst:
