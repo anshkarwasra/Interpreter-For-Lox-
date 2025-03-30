@@ -7,7 +7,7 @@ def handleTrailingZeros(lexeme):
         return stripedLexeme
     return stripedLexeme + '0'       
 
-class Token:
+class Token():
     def __init__(self, token_type, lexeme, literal, line):
         self.token_type = token_type
         self.lexeme = lexeme
@@ -17,7 +17,10 @@ class Token:
     def __str__(self):
         return f"{self.token_type} {self.lexeme} {self.literal}"
 
-class Scanner:
+
+
+
+class Scanner():
     def __init__(self, source):
         self.source = source
         self.tokens = []
@@ -161,6 +164,22 @@ class Scanner:
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
+
+class Parser():
+    def __init__(self,tokanisedCode):
+        self.tokanisedCode = tokanisedCode
+        self.parsedTokenLst = []
+
+    def parseTokens(self):
+        for token in self.tokanisedCode:
+            if token.token_type in ["TRUE","FALSE","NIL"]:
+                self.parsedTokenLst.append(token.lexeme) 
+
+    def getParsedTokens(self):
+        for parsedToken in self.parsedTokenLst:
+            print(parsedToken)
+
+
 def main():
     if len(sys.argv) < 3:
         print("Usage: ./your_program.sh tokenize <filename>", file=sys.stderr)
@@ -168,25 +187,30 @@ def main():
 
     command = sys.argv[1]
     filename = sys.argv[2]
+    with open(filename) as file:
+        file_contents = file.read()
 
-    if command != "tokenize":
+    if not (command in ["tokenize","parse"]):
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
 
-    with open(filename) as file:
-        file_contents = file.read()
 
     # Create scanner and scan tokens
     scanner = Scanner(file_contents)
     tokens, errors = scanner.scan_tokens()
     
     # Print errors to stderr
-    for error in errors:
-        print(error, file=sys.stderr)
+    if command == "parse":
+        parser = Parser(tokens)
+        parser.parseTokens()
+        parser.getParsedTokens()
+    else:
+        for error in errors:
+            print(error, file=sys.stderr)
     
-    # Print tokens to stdout
-    for token in tokens:
-        print(token)
+        # Print tokens to stdout
+        for token in tokens:
+            print(token)
     
     # Exit with appropriate code
     if errors:
