@@ -360,7 +360,7 @@ class Parser():
             operator = self.previous().lexeme
             expr = self.binary()
             return f"({operator} {expr})"
-        return self.primary()
+        return self.binary()
     
     
 
