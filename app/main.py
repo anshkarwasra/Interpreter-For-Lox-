@@ -312,11 +312,19 @@ class Parser():
             return f"({operator} {expr})"
         return self.primary()
     
-    def factor(self):
+    def term(self):
         expr = self.unary()
-        while (self.match('/','*')):
+        while (self.match('+','-')):
             operator = self.previous().lexeme
             right = self.unary()
+            expr = self.binary(expr,right,operator)
+        return expr
+    
+    def factor(self):
+        expr = self.term()
+        while (self.match('/','*')):
+            operator = self.previous().lexeme
+            right = self.term()
             expr = self.binary(expr,right,operator)
         return expr
 
