@@ -267,6 +267,7 @@ class Parser():
     def match(self,*lexemes):
         return True if self.tokenLinkedList[self.currentIndex].lexeme in lexemes else False
     def parseToken(self,token):
+        print(token)
         if token.lexeme in ['true','false']:
             return token.lexeme
         elif token.literal in ['NUMBER','STRING']:
