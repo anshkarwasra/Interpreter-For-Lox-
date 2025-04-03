@@ -1,4 +1,5 @@
 import sys
+from LinkedList import convertTolinkedList
 class Stack:
     def __init__(self):
         self.array = []
@@ -196,61 +197,55 @@ class Scanner():
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
-class Literal():
-    def __init__(self,literal):
-        self.literal = literal
-    
-    def __str__(self):
-        return self.literal
-
-
-class Expression:
-    def __init__(self, literal=None, unary=None, binary=None, grouping=None):
-        self.literal = literal
-        self.unary = unary
-        self.binary = binary
-        self.grouping = grouping
-
-    def __str__(self):
-        parts = [f'{value}' for name, value in vars(self).items() if value is not None ]
-        return ''.join(parts)
-
-
-class Grouping():
-    def __init__(self,expression):
-        self.exp = expression
-
-    def __str__(self):
-        return f"(group {self.exp})"
-
 class Parser():
     def __init__(self,tokanisedCode):
-        self.tokanisedCode = tokanisedCode
-        self.literal = ['NUMBER','STRING']
-        self.literalLst = Stack()
-        self.groupLst = Stack()
-        self.unaryLst =  Stack()
-        self.binaryLst = Stack()
+        self.tokenLinkedList = convertTolinkedList(tokanisedCode)
         self.parenStack = Stack()
 
+    def advance(self):
+        self.tokenLinkedList.traverseForward()
+    
+    def retreat(self):
+        self.tokenLinkedList.traverseBack()
 
-    def parseTokens(self):
-        for token in self.tokanisedCode:
-            print(token,file=sys.stderr)
-            if token.token_type in ["TRUE","FALSE","NIL"]:
-                self.literalLst.push(Literal(token.lexeme))
-            elif token.token_type in self.literal:
-                self.literalLst.push(Literal(token.literal))
-            elif token.lexeme == '(' or token.lexeme == ')':
-                self.parenStack.push(token.lexeme)
-                isValid = self.parenStack.matchParen()
-                if isValid:
-                    print('found a valid parenthesis',file=sys.stderr)
-                    self.groupLst.push(Grouping(self.constructExp()))
+    def grouping(self,exp):
+        return f'(group {exp})'
+    def unary(self,exp,operator):
+        return f'({operator} {exp})'
+
+    def match(self,*lexemes):
+        return True if self.tokenLinkedList.getCurrentValue().lexeme in lexemes else False
+    def parseToken(self,token):
+        if token.lexeme in ['true','false']:
+            return token.lexeme
+        elif token.literal in ['NUMBER','STRING']:
+            return token.lexeme
+        elif token.literal in ['(',')']:
+            self.parenStack.push(token.literal)
+            isValid = self.parenStack.matchParen()
+            exp = ''
+            while not isValid:
+                self.advance()
+                exp += self.parseToken(self.tokenLinkedList.getCurrentValue())
+            return self.grouping(exp)
+        elif token.literal in ['!','-']:
+            operator = token.literal
+            self.advance()
+            exp = self.parseToken(self.tokenLinkedList.getCurrentValue())
+            return self.unary(exp,operator)
+    def scanTokens(self):
+        while self.tokenLinkedList[self.tokenLinkedList.currentPtr].token_type != "EOF":
+            print(self.parseToken(self.tokenLinkedList.getCurrentValue()))
+            self.advance()
+
 
         
-    def constructExp(self):
-        return Expression(literal=self.literalLst.pop(),unary=self.unaryLst.pop(),binary=self.binaryLst.pop(),grouping=self.groupLst.pop())
+        
+    
+    
+
+
+
 
 
 def main():
@@ -275,9 +270,7 @@ def main():
     # Print errors to stderr
     if command == "parse":
         parser = Parser(tokens)
-        parser.parseTokens()
-        exp = parser.constructExp()
-        print(exp)
+        parser.scanTokens()
     else:
         for error in errors:
             print(error, file=sys.stderr)
