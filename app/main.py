@@ -327,6 +327,14 @@ class Parser():
             right = self.unary()
             expr = self.binary(expr,right,operator)
         return expr
+    
+    def comparison(self):
+        expr = self.term()
+        while (self.match('>','<','>=','<=')):
+            operator = self.previous().lexeme
+            right = self.term()
+            expr = self.binary(expr,right,operator)
+        return expr
 
     
     def binary(self,left,right,operator):
@@ -336,7 +344,7 @@ class Parser():
 
     
     def expression(self):
-        return self.term()
+        return self.comparison()
     
     def parse(self):
         return self.expression()
