@@ -2,50 +2,50 @@ import sys
 # from LinkedList import convertTolinkedList
 
 import sys
-class linkedList():
-    def __init__(self,head):
-        self.List = []
-        self.head = head
-        self.currentPtr = 0 # head node 
+# class linkedList():
+#     def __init__(self,head):
+#         self.List = []
+#         self.head = head
+#         self.currentPtr = 0 # head node 
 
-    def addNode(self,value):
-        '''
-            adds a node to the linked list 
-        '''    
-        self.List.append(value)
-        self.currentPtr+=1 # increament the current pointer by one 
-    def getCurrentValue(self):
-        return self.List[self.currentPtr]
+#     def addNode(self,value):
+#         '''
+#             adds a node to the linked list 
+#         '''    
+#         self.List.append(value)
+#         self.currentPtr+=1 # increament the current pointer by one 
+#     def getCurrentValue(self):
+#         return self.List[self.currentPtr]
     
-    def removeNode(self):
-        '''
-            removes the current node
-        '''
-        self.List.pop()
-        self.currentPtr -= 1
+#     def removeNode(self):
+#         '''
+#             removes the current node
+#         '''
+#         self.List.pop()
+#         self.currentPtr -= 1
     
-    def traverseBack(self):
-        '''
-            traverses current pointer backward in the linked list 
-        '''
-        if (self.List[self.currentPtr] == self.head):
-            print('currently at head node cant traverse backwards',file=sys.stderr)
-            return False
-        self.currentPtr -= 1
-        return True
+#     def traverseBack(self):
+#         '''
+#             traverses current pointer backward in the linked list 
+#         '''
+#         if (self.List[self.currentPtr] == self.head):
+#             print('currently at head node cant traverse backwards',file=sys.stderr)
+#             return False
+#         self.currentPtr -= 1
+#         return True
     
-    def traverseForward(self):
-        if (self.List[self.currentPtr+1]):
-            self.currentPtr +=1
-            return True
-        print('cant traverse further(at the end of list) ')
-        return False
+#     def traverseForward(self):
+#         if (self.List[self.currentPtr+1]):
+#             self.currentPtr +=1
+#             return True
+#         print('cant traverse further(at the end of list) ')
+#         return False
 
 
-def convertTolinkedList(lst):
-    lnkedLst = linkedList(lst[0])
-    linkedList.List = lst
-    return lnkedLst
+# def convertTolinkedList(lst):
+#     lnkedLst = linkedList(lst[0])
+#     linkedList.List = lst
+#     return lnkedLst
 
     
 
@@ -249,14 +249,15 @@ class Scanner():
 
 class Parser():
     def __init__(self,tokanisedCode):
-        self.tokenLinkedList = convertTolinkedList(tokanisedCode)
+        self.tokenLinkedList = tokanisedCode
+        self.currentIndex = 0
         self.parenStack = Stack()
 
     def advance(self):
-        self.tokenLinkedList.traverseForward()
+        self.currentIndex += 1
     
     def retreat(self):
-        self.tokenLinkedList.traverseBack()
+        self.currentIndex -= 1
 
     def grouping(self,exp):
         return f'(group {exp})'
@@ -264,7 +265,7 @@ class Parser():
         return f'({operator} {exp})'
 
     def match(self,*lexemes):
-        return True if self.tokenLinkedList.getCurrentValue().lexeme in lexemes else False
+        return True if self.tokenLinkedList[self.currentIndex].lexeme in lexemes else False
     def parseToken(self,token):
         if token.lexeme in ['true','false']:
             return token.lexeme
@@ -276,16 +277,16 @@ class Parser():
             exp = ''
             while not isValid:
                 self.advance()
-                exp += self.parseToken(self.tokenLinkedList.getCurrentValue())
+                exp += self.parseToken(self.tokenLinkedList[self.currentIndex])
             return self.grouping(exp)
         elif token.literal in ['!','-']:
             operator = token.literal
             self.advance()
-            exp = self.parseToken(self.tokenLinkedList.getCurrentValue())
+            exp = self.parseToken(self.tokenLinkedList[self.currentIndex])
             return self.unary(exp,operator)
     def scanTokens(self):
-        while self.tokenLinkedList.getCurrentValue().token_type != "EOF":
-            print(self.parseToken(self.tokenLinkedList.getCurrentValue()))
+        while self.tokenLinkedList[self.currentIndex].token_type != "EOF":
+            print(self.parseToken(self.tokenLinkedList[self.currentIndex]))
             self.advance()
 
 
