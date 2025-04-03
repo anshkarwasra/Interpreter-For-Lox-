@@ -355,18 +355,23 @@ class Parser():
             return f"({operator} {expr})"
         return self.primary()
     
-    def binary(self):
-        left = self.unary()
+    def factor(self):
+        left = self.factor()
         if self.match('/','*'):
-            operator=  self.previous().lexeme
-            right = self.binary()
-            return f"({operator} {right} {left})"
-        return left
+            operator = self.previous().lexeme
+            right = self.unary()
+            return self.binary(left,right,operator)
+        return self.unary()
+
+    
+    def binary(self,left,right,operator):
+        return f"({operator} {left} {right})"
+        
 
 
     
     def expression(self):
-        return self.binary()
+        return self.factor()
     
     def parse(self):
         return self.expression()
