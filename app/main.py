@@ -284,7 +284,7 @@ class Parser():
             exp = self.parseToken(self.tokenLinkedList.getCurrentValue())
             return self.unary(exp,operator)
     def scanTokens(self):
-        while self.tokenLinkedList[self.tokenLinkedList.currentPtr].token_type != "EOF":
+        while self.tokenLinkedList.getCurrentValue().token_type != "EOF":
             print(self.parseToken(self.tokenLinkedList.getCurrentValue()))
             self.advance()
 
