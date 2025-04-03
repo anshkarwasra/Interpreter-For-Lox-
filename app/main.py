@@ -350,7 +350,7 @@ class Parser():
         if self.match('!','-'):
             operator = self.previous().lexeme
             expr = self.unary()
-            return f"{operator} {expr}"
+            return f"({operator} {expr})"
         return self.primary()
     
     def expression(self):
