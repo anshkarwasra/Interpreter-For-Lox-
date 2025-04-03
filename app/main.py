@@ -247,55 +247,117 @@ class Scanner():
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
+# class Parser():
+#     def __init__(self,tokanisedCode):
+#         self.tokenLinkedList = tokanisedCode
+#         self.currentIndex = 0
+#         self.parenStack = Stack()
+
+#     def advance(self):
+#         self.currentIndex += 1
+    
+#     def retreat(self):
+#         self.currentIndex -= 1
+
+#     def grouping(self,exp):
+#         return f'(group {exp})'
+#     def unary(self,exp,operator):
+#         return f'({operator} {exp})'
+
+#     def match(self,*lexemes):
+#         return True if self.tokenLinkedList[self.currentIndex].lexeme in lexemes else False
+#     def parseToken(self,token):
+#         print(token,file=sys.stderr)
+#         if token.lexeme in ['true','false']:
+#             return token.lexeme
+#         elif token.token_type in ['NUMBER','STRING']:
+#             return token.literal
+#         elif token.lexeme in ['(',')']:
+#             self.parenStack.push(token.literal)
+#             isValid = self.parenStack.matchParen()
+#             exp = ''
+#             while not isValid:
+#                 self.advance()
+#                 exp += self.parseToken(self.tokenLinkedList[self.currentIndex])
+#             return self.grouping(exp)
+#         elif token.lexeme in ['!','-']:
+#             print('got a unary token',file=sys.stderr)
+#             operator = token.lexeme
+#             self.advance()
+#             exp = self.parseToken(self.tokenLinkedList[self.currentIndex])
+#             return self.unary(exp,operator)
+#     def scanTokens(self):
+#         while self.tokenLinkedList[self.currentIndex].token_type != "EOF":
+#             print(self.parseToken(self.tokenLinkedList[self.currentIndex]))
+#             self.advance()
+
 class Parser():
-    def __init__(self,tokanisedCode):
-        self.tokenLinkedList = tokanisedCode
+    def __init__(self,tokenList):
+        self.tokens = tokenList
         self.currentIndex = 0
-        self.parenStack = Stack()
-
+    
+    def peek(self):
+        return self.tokens[self.currentIndex]
+    
     def advance(self):
-        self.currentIndex += 1
-    
-    def retreat(self):
-        self.currentIndex -= 1
+        if not self.isAtEnd():
+            self.currentIndex += 1
+        return self.previous()
 
-    def grouping(self,exp):
-        return f'(group {exp})'
-    def unary(self,exp,operator):
-        return f'({operator} {exp})'
-
-    def match(self,*lexemes):
-        return True if self.tokenLinkedList[self.currentIndex].lexeme in lexemes else False
-    def parseToken(self,token):
-        print(token,file=sys.stderr)
-        if token.lexeme in ['true','false']:
-            return token.lexeme
-        elif token.token_type in ['NUMBER','STRING']:
-            return token.literal
-        elif token.lexeme in ['(',')']:
-            self.parenStack.push(token.literal)
-            isValid = self.parenStack.matchParen()
-            exp = ''
-            while not isValid:
+    def match(self,*types):
+        for type in types:
+            if self.check(type):
                 self.advance()
-                exp += self.parseToken(self.tokenLinkedList[self.currentIndex])
-            return self.grouping(exp)
-        elif token.lexeme in ['!','-']:
-            print('got a unary token',file=sys.stderr)
-            operator = token.lexeme
-            self.advance()
-            exp = self.parseToken(self.tokenLinkedList[self.currentIndex])
-            return self.unary(exp,operator)
-    def scanTokens(self):
-        while self.tokenLinkedList[self.currentIndex].token_type != "EOF":
-            print(self.parseToken(self.tokenLinkedList[self.currentIndex]))
-            self.advance()
-
-
-        
-        
+                return True
+        return False
     
+    def isAtEnd(self):
+        return self.peek().token_type == 'EOF'    
+        
+    def previous(self):
+        return self.tokens[self.currentIndex - 1]
     
+    def check(self,type):
+        if self.isAtEnd():
+            return False
+        token = self.peek()
+        if token.token_type == type:
+            return True
+        if token.lexeme  == type:
+            return True
+        return False
+    
+    def consume(self,type,message):
+        if self.check(type):
+            return self.advance()
+        raise Exception(f"{message} Got {self.peek().lexeme}")
+    
+    def primary(self):
+        if self.match('true','false','nil'):
+            return self.previous().lexeme
+        
+        if self.match('NUMBER','STRING'):
+            return self.previous().literal
+        
+        if self.match('('):
+            expr = self.expression()
+            self.consume(')',"Except ')' after expression")
+            return f"(group {expr})"
+        
+        raise Exception(f"Unexcepted token: {self.peek().lexeme}")
+    
+    def unary(self):
+        if self.match('!','-'):
+            operator = self.previous().lexeme
+            expr = self.unary()
+            return f"{operator} {expr}"
+        return self.primary()
+    
+    def expression(self):
+        return self.unary()
+    
+    def parse(self):
+        return self.expression()
 
 
 
@@ -323,7 +385,8 @@ def main():
     # Print errors to stderr
     if command == "parse":
         parser = Parser(tokens)
-        parser.scanTokens()
+        print(parser.parse())
+
     else:
         for error in errors:
             print(error, file=sys.stderr)
