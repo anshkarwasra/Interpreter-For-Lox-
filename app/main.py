@@ -271,7 +271,7 @@ class Parser():
             return token.lexeme
         elif token.literal in ['NUMBER','STRING']:
             return token.lexeme
-        elif token.literal in ['(',')']:
+        elif token.lexeme in ['(',')']:
             self.parenStack.push(token.literal)
             isValid = self.parenStack.matchParen()
             exp = ''
@@ -279,7 +279,7 @@ class Parser():
                 self.advance()
                 exp += self.parseToken(self.tokenLinkedList[self.currentIndex])
             return self.grouping(exp)
-        elif token.literal in ['!','-']:
+        elif token.lexeme in ['!','-']:
             print('got a unary token',file=sys.stderr)
             operator = token.literal
             self.advance()
