@@ -270,8 +270,8 @@ class Parser():
         print(token,file=sys.stderr)
         if token.lexeme in ['true','false']:
             return token.lexeme
-        elif token.literal in ['NUMBER','STRING']:
-            return token.lexeme
+        elif token.token_type in ['NUMBER','STRING']:
+            return token.literal
         elif token.lexeme in ['(',')']:
             self.parenStack.push(token.literal)
             isValid = self.parenStack.matchParen()
