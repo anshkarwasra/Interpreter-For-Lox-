@@ -247,49 +247,6 @@ class Scanner():
             else:
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
-# class Parser():
-#     def __init__(self,tokanisedCode):
-#         self.tokenLinkedList = tokanisedCode
-#         self.currentIndex = 0
-#         self.parenStack = Stack()
-
-#     def advance(self):
-#         self.currentIndex += 1
-    
-#     def retreat(self):
-#         self.currentIndex -= 1
-
-#     def grouping(self,exp):
-#         return f'(group {exp})'
-#     def unary(self,exp,operator):
-#         return f'({operator} {exp})'
-
-#     def match(self,*lexemes):
-#         return True if self.tokenLinkedList[self.currentIndex].lexeme in lexemes else False
-#     def parseToken(self,token):
-#         print(token,file=sys.stderr)
-#         if token.lexeme in ['true','false']:
-#             return token.lexeme
-#         elif token.token_type in ['NUMBER','STRING']:
-#             return token.literal
-#         elif token.lexeme in ['(',')']:
-#             self.parenStack.push(token.literal)
-#             isValid = self.parenStack.matchParen()
-#             exp = ''
-#             while not isValid:
-#                 self.advance()
-#                 exp += self.parseToken(self.tokenLinkedList[self.currentIndex])
-#             return self.grouping(exp)
-#         elif token.lexeme in ['!','-']:
-#             print('got a unary token',file=sys.stderr)
-#             operator = token.lexeme
-#             self.advance()
-#             exp = self.parseToken(self.tokenLinkedList[self.currentIndex])
-#             return self.unary(exp,operator)
-#     def scanTokens(self):
-#         while self.tokenLinkedList[self.currentIndex].token_type != "EOF":
-#             print(self.parseToken(self.tokenLinkedList[self.currentIndex]))
-#             self.advance()
 
 class Parser():
     def __init__(self,tokenList):
@@ -356,12 +313,12 @@ class Parser():
         return self.primary()
     
     def factor(self):
-        left = self.factor()
-        if self.match('/','*'):
+        expr = self.unary()
+        while (self.match('/','*')):
             operator = self.previous().lexeme
             right = self.unary()
-            return self.binary(left,right,operator)
-        return self.unary()
+            expr = self.binary(expr,right,operator)
+        return expr
 
     
     def binary(self,left,right,operator):
