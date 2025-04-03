@@ -346,27 +346,28 @@ class Parser():
         
         raise Exception(f"Unexcepted token: {self.peek().lexeme}")
     
-
+    def binary(self):
+        left = self.primary()
+        if self.match('/','*'):
+            operator=  self.previous().lexeme
+            right = self.primary()
+            return f"({operator} {left} {right})"
+        return left
     
+
     def unary(self):
         if self.match('!','-'):
             operator = self.previous().lexeme
-            expr = self.unary()
+            expr = self.binary()
             return f"({operator} {expr})"
         return self.primary()
     
-    def binary(self):
-        left = self.unary()
-        if self.match('/','*'):
-            operator=  self.previous().lexeme
-            right = self.binary()
-            return f"({left} {operator} {right})"
-        return left
+    
 
 
     
     def expression(self):
-        return self.binary()
+        return self.unary()
     
     def parse(self):
         return self.expression()
