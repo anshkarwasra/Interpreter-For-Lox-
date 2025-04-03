@@ -280,6 +280,7 @@ class Parser():
                 exp += self.parseToken(self.tokenLinkedList[self.currentIndex])
             return self.grouping(exp)
         elif token.literal in ['!','-']:
+            print('got a unary token',file=sys.stderr)
             operator = token.literal
             self.advance()
             exp = self.parseToken(self.tokenLinkedList[self.currentIndex])
