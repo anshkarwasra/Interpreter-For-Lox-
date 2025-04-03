@@ -314,8 +314,8 @@ class Parser():
     def isAtEnd(self):
         return self.peek().token_type == 'EOF'    
         
-    def previous(self):
-        return self.tokens[self.currentIndex - 1]
+    def previous(self,mag=1):
+        return self.tokens[self.currentIndex - mag]
     
     def check(self,type):
         if self.isAtEnd():
@@ -346,6 +346,8 @@ class Parser():
         
         raise Exception(f"Unexcepted token: {self.peek().lexeme}")
     
+
+    
     def unary(self):
         if self.match('!','-'):
             operator = self.previous().lexeme
@@ -353,8 +355,18 @@ class Parser():
             return f"({operator} {expr})"
         return self.primary()
     
+    def binary(self):
+        left = self.unary()
+        if self.match('/','*'):
+            operator=  self.previous().lexeme
+            right = self.unary()
+            return f"({left} {operator} {right})"
+        return left
+
+
+    
     def expression(self):
-        return self.unary()
+        return self.binary()
     
     def parse(self):
         return self.expression()
