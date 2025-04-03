@@ -359,7 +359,7 @@ class Parser():
         left = self.unary()
         if self.match('/','*'):
             operator=  self.previous().lexeme
-            right = self.unary()
+            right = self.binary()
             return f"({left} {operator} {right})"
         return left
 
