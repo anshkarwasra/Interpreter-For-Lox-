@@ -358,6 +358,7 @@ class Parser():
     
     def parse(self):
         if self.tokenErrs is not None:
+            print('nigga we got errors',file=sys.stderr)
             return
         return self.expression()
     
