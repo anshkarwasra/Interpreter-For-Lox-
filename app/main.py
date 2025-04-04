@@ -406,10 +406,12 @@ def main():
         
 
     else:
-        for error in errors:
-            print(error, file=sys.stderr)
-        for err in errorsInScan:
-            print(err,file=sys.stderr)
+        if errors:
+            for error in errors:
+                print(error, file=sys.stderr)
+        if errorsInScan:
+            for err in errorsInScan:
+                print(err,file=sys.stderr)
     
         # Print tokens to stdout
         
