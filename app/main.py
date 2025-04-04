@@ -398,6 +398,7 @@ def main():
         parser = Parser(tokens)
         for token in tokens:
             print(token,file=sys.stderr)
+        global errorsInScan
         errorsInScan = parser.errors()
         parsedExp = parser.parse()
         print(parser.parserErr,file=sys.stderr)
