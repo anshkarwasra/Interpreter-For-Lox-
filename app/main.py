@@ -301,7 +301,7 @@ class Parser():
             self.consume(')',"Except ')' after expression")
             return f"(group {expr})"
         
-        raise Exception(f"Unexcepted token: {self.peek().lexeme}")
+        raise Exception(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
     
 
     
