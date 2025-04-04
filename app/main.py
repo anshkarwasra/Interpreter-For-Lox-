@@ -253,6 +253,7 @@ class Parser():
         self.tokens = tokenList
         self.currentIndex = 0
         self.errList = []
+        self.parserErr = False
         self.tokenErrs = tokenErrs
     
     def peek(self):
@@ -290,8 +291,12 @@ class Parser():
         if self.check(type):
             return self.advance()
         self.errList.append(f"{message} Got {self.peek().lexeme}")
+        self.parserErr == True
+
     
     def primary(self):
+        if self.parserErr:
+            return
         if self.match('true','false','nil'):
             return self.previous().lexeme
         
@@ -304,7 +309,7 @@ class Parser():
             return f"(group {expr})"
         
         self.errList.append(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
-    
+        self.parserErr == True
     
 
     
@@ -357,9 +362,10 @@ class Parser():
         return self.equality()
     
     def parse(self):
-        if self.tokenErrs is not None and len(self.errList) > 0:
+        if self.tokenErrs is not None:
             return
         return self.expression()
+        
     
     def errors(self):
         return self.errList
@@ -392,7 +398,7 @@ def main():
         parser = Parser(tokens)
         errorsInScan = parser.errors()
         parsedExp = parser.parse()
-        if parsedExp:
+        if parsedExp and not parser.parserErr:
             print(parsedExp)
         
 
