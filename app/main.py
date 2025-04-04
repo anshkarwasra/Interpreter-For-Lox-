@@ -357,7 +357,7 @@ class Parser():
         return self.equality()
     
     def parse(self):
-        if self.tokenErrs is not None:
+        if self.tokenErrs is not None and len(self.errList) > 0:
             return
         return self.expression()
     
