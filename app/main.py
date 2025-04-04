@@ -291,7 +291,7 @@ class Parser():
         if self.check(type):
             return self.advance()
         self.errList.append(f"{message} Got {self.peek().lexeme}")
-        self.parserErr == True
+        self.parserErr = True
 
     
     def primary(self):
@@ -309,7 +309,7 @@ class Parser():
             return f"(group {expr})"
         
         self.errList.append(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
-        self.parserErr == True
+        self.parserErr = True
     
 
     
