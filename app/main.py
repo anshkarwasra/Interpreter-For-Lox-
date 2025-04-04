@@ -392,13 +392,12 @@ def main():
     # Create scanner and scan tokens
     scanner = Scanner(file_contents)
     tokens, errors = scanner.scan_tokens()
-    
+    errorsInScan = None
     # Print errors to stderr
     if command == "parse":
         parser = Parser(tokens)
         for token in tokens:
             print(token,file=sys.stderr)
-        global errorsInScan
         errorsInScan = parser.errors()
         parsedExp = parser.parse()
         print(parser.parserErr,file=sys.stderr)
