@@ -396,8 +396,7 @@ def main():
     # Print errors to stderr
     if command == "parse":
         parser = Parser(tokens)
-        for token in tokens:
-            print(token,file=sys.stderr)
+        
         errorsInScan = parser.errors()
         parsedExp = parser.parse()
         print(parser.parserErr,file=sys.stderr)
@@ -412,6 +411,8 @@ def main():
         if errorsInScan:
             for err in errorsInScan:
                 print(err,file=sys.stderr)
+        for token in tokens:
+            print(token)
     
         # Print tokens to stdout
         
