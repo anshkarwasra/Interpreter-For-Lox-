@@ -249,10 +249,11 @@ class Scanner():
 
 
 class Parser():
-    def __init__(self,tokenList):
+    def __init__(self,tokenList,tokenErrs=None):
         self.tokens = tokenList
         self.currentIndex = 0
         self.errList = []
+        self.tokenErrs = tokenErrs
     
     def peek(self):
         return self.tokens[self.currentIndex]
@@ -356,6 +357,8 @@ class Parser():
         return self.equality()
     
     def parse(self):
+        if self.tokenErrs is not None:
+            return
         return self.expression()
     
     def errors(self):
