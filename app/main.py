@@ -398,6 +398,7 @@ def main():
         parser = Parser(tokens)
         errorsInScan = parser.errors()
         parsedExp = parser.parse()
+        print(parser.parserErr)
         if parsedExp and not parser.parserErr:
             print(parsedExp)
         
