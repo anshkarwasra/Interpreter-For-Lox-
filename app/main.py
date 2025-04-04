@@ -252,6 +252,7 @@ class Parser():
     def __init__(self,tokenList):
         self.tokens = tokenList
         self.currentIndex = 0
+        self.errList = []
     
     def peek(self):
         return self.tokens[self.currentIndex]
@@ -287,7 +288,7 @@ class Parser():
     def consume(self,type,message):
         if self.check(type):
             return self.advance()
-        raise Exception(f"{message} Got {self.peek().lexeme}")
+        self.errList.append(f"{message} Got {self.peek().lexeme}")
     
     def primary(self):
         if self.match('true','false','nil'):
@@ -301,7 +302,8 @@ class Parser():
             self.consume(')',"Except ')' after expression")
             return f"(group {expr})"
         
-        raise Exception(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
+        self.errList.append(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
+    
     
 
     
@@ -355,6 +357,9 @@ class Parser():
     
     def parse(self):
         return self.expression()
+    
+    def errors(self):
+        return self.errList
 
 
 
@@ -382,18 +387,22 @@ def main():
     # Print errors to stderr
     if command == "parse":
         parser = Parser(tokens)
+        errorsInScan = parser.errors()
         print(parser.parse())
+        
 
     else:
         for error in errors:
             print(error, file=sys.stderr)
+        for err in errorsInScan:
+            print(err,file=sys.stderr)
     
         # Print tokens to stdout
         for token in tokens:
             print(token)
     
     # Exit with appropriate code
-    if errors:
+    if errors or errorsInScan:
         sys.exit(65)
     else:
         sys.exit(0)
