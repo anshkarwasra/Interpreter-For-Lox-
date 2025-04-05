@@ -371,7 +371,19 @@ class Parser():
         return self.errList
 
 
+class Evaluator():
+    def __init__(self,parsedExp):
+        self.parsedExp = parsedExp
 
+    def match(self,*types):
+        return self.parsedExp in types 
+
+    def evaluate(self):
+        if self.match('true','false','nil'):
+            return self.parsedExp
+        
+    def streamOutput(self):
+        return self.evaluate()
 
 
 def main():
@@ -384,37 +396,38 @@ def main():
     with open(filename) as file:
         file_contents = file.read()
 
-    if not (command in ["tokenize","parse"]):
+    if not (command in ["tokenize","parse","evaluate"]):
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
 
 
-    # Create scanner and scan tokens
     scanner = Scanner(file_contents)
     tokens, errors = scanner.scan_tokens()
-    errorsInScan = None
-    # Print errors to stderr
-    if command == "parse":
-        parser = Parser(tokens)
+
+    parser = Parser(tokens)
+    parsedExp = parser.parse()
+    errorsInScan = parser.errors()
+    evaluator = Evaluator(parsedExp)
+    evaluatedExp = evaluator.streamOutput()
+
+    match command:
+        case "parse":
+            if parsedExp and not parser.parserErr:
+                print(parsedExp)
+        case "tokenize":
+            for token in tokens:
+                print(token)
+        case "evaluate":
+            print(evaluatedExp)
         
-        errorsInScan = parser.errors()
-        parsedExp = parser.parse()
-        print(parser.parserErr,file=sys.stderr)
-        if parsedExp and not parser.parserErr:
-            print(parsedExp)
+    for error in errors:
+        print(error,file=sys.stderr)
+    for err in errorsInScan:
+        print(err,file=sys.stderr)
+   
         
 
-    else:
-        if errors:
-            for error in errors:
-                print(error, file=sys.stderr)
-        if errorsInScan:
-            for err in errorsInScan:
-                print(err,file=sys.stderr)
-        for token in tokens:
-            print(token)
     
-        # Print tokens to stdout
         
     
     # Exit with appropriate code
