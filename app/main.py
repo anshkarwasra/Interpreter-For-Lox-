@@ -381,7 +381,7 @@ class Evaluator():
             match checkType:
                 case 'int':
                     try:
-                        int(self.parsedExp)
+                        float(self.parsedExp)
                         return True
                     except:
                         return False
