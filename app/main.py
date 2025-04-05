@@ -391,7 +391,7 @@ class Evaluator():
         if self.match('true','false','nil'):
             return self.parsedExp
         elif self.match(checkType='int'):
-            return f'{round(int(self.parsedExp),1)}'
+            return f'{round(int(self.parsedExp))}'
         else:
             return self.parsedExp
         
