@@ -422,11 +422,11 @@ def main():
         case "tokenize":
             for token in tokens:
                 print(token)
-            sys.exit(0)
             if errors:
                 for err in errors:
                     print(err,file=sys.stderr)
                 sys.exit(65)
+            sys.exit(0)
 
         case "evaluate":
             print(evaluatedExp)
