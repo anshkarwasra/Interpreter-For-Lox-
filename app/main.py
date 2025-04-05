@@ -393,6 +393,7 @@ class Evaluator():
             return self.parsedExp
         elif self.match(checkType='int'):
             normNum = Decimal(self.parsedExp).normalize()
+            print(normNum.endswith('.0'),file=sys.stderr)
             return normNum[:-2] 
         else:
             return self.parsedExp
