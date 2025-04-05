@@ -406,35 +406,36 @@ def main():
 
     parser = Parser(tokens)
     parsedExp = parser.parse()
-    errorsInScan = parser.errors()
     evaluator = Evaluator(parsedExp)
     evaluatedExp = evaluator.streamOutput()
+    errorsInScan = parser.errors()
 
     match command:
         case "parse":
             if parsedExp and not parser.parserErr:
                 print(parsedExp)
+                sys.exit(0)
+            else:
+                for err in errorsInScan:
+                    print(err,file=sys.stderr)
+                sys.exit(65)
         case "tokenize":
             for token in tokens:
                 print(token)
+            sys.exit(0)
+            if errors:
+                for err in errors:
+                    print(err,file=sys.stderr)
+                sys.exit(65)
+
         case "evaluate":
             print(evaluatedExp)
-        
-    for error in errors:
-        print(error,file=sys.stderr)
-    for err in errorsInScan:
-        print(err,file=sys.stderr)
+            sys.exit(0)
+
    
         
 
-    
-        
-    
-    # Exit with appropriate code
-    if errors or errorsInScan:
-        sys.exit(65)
-    else:
-        sys.exit(0)
+   
 
 if __name__ == "__main__":
     main()
