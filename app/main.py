@@ -234,7 +234,7 @@ class Scanner():
             if lexeme[0] == lexeme[len(lexeme)-1]:
                 token_type = "STRING"
                 self.tokens.append(Token(token_type,lexeme,f"{lexeme[1:len(lexeme)-1]}",self.current_line))  
-            else:
+            else:   
                 self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string")
             return 
 
@@ -403,7 +403,7 @@ def main():
 
     scanner = Scanner(file_contents)
     tokens, errors = scanner.scan_tokens()
-
+    # done some shit 
     parser = Parser(tokens)
     parsedExp = parser.parse()
     evaluator = Evaluator(parsedExp)
