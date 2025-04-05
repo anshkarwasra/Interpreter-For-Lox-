@@ -1,4 +1,5 @@
 import sys
+from decimal import Decimal
 # from LinkedList import convertTolinkedList
 
 import sys
@@ -391,7 +392,7 @@ class Evaluator():
         if self.match('true','false','nil'):
             return self.parsedExp
         elif self.match(checkType='int'):
-            return f'{round(int(self.parsedExp))}'
+            return Decimal(self.parsedExp).normalize()
         else:
             return self.parsedExp
         
