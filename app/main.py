@@ -375,12 +375,23 @@ class Evaluator():
     def __init__(self,parsedExp):
         self.parsedExp = parsedExp
 
-    def match(self,*types):
+    def match(self,checkType=None,*types):
+        if checkType:
+            match checkType:
+                case 'int':
+                    try:
+                        int(self.parsedExp)
+                        return True
+                    except:
+                        return False
         return self.parsedExp in types 
+    
 
     def evaluate(self):
         if self.match('true','false','nil'):
             return self.parsedExp
+        elif self.match(checkType='int'):
+            return f'{round(int(self.parsedExp),1)}'
         else:
             return self.parsedExp
         
