@@ -381,6 +381,8 @@ class Evaluator():
     def evaluate(self):
         if self.match('true','false','nil'):
             return self.parsedExp
+        else:
+            return self.parsedExp
         
     def streamOutput(self):
         return self.evaluate()
