@@ -393,7 +393,8 @@ class Evaluator():
             return self.parsedExp
         elif self.match(checkType='int'):
             normNum = str(self.parsedExp).lstrip('0')
-            return normNum[:-1] if normNum.endswith('.') else normNum
+            print(normNum,file=sys.stderr)
+            return normNum[:-2] if normNum.endswith('0') else normNum
         else:
             return self.parsedExp
         
