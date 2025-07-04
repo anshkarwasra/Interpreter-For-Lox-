@@ -429,6 +429,13 @@ def format_number(n: float) -> str:
 class Evaluator:
     def __init__(self):
         pass
+
+    def isTruthy(self,obj):
+        if isinstance(obj == None):
+            return False
+        if obj in ['true','false']:
+            return bool(obj)
+        return True
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
             print(type(node.value),file=sys.stderr)
@@ -446,7 +453,7 @@ class Evaluator:
                 case '-':
                     return '-'+right
                 case '!':
-                    return not right
+                    return str(not self.isTruthy(right)).lower()
         if isinstance(node,Binary):
             left = self.evaluateNode(node.left)
             right = self.evaluateNode(node.right)
