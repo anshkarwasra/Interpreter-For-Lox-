@@ -417,6 +417,14 @@ def ast_to_string(node: Expr) -> str:
     raise RuntimeError(f"Unknown node Type: {type(node)}")
 
 # Implementing Evaluator for our Interpreter 
+def format_number(n: float) -> str:
+    s = f"{n}"          # e.g. "13.0", "12.1", "12.10"
+    if "." in s:
+        # strip off any trailing zeroes…
+        s = s.rstrip("0")
+        # …and if that leaves you with a trailing dot, strip it too
+        s = s.rstrip(".")
+    return s
 
 class Evaluator:
     def __init__(self):
@@ -424,6 +432,8 @@ class Evaluator:
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
             print(type(node.value),file=sys.stderr)
+            if float(node.value):
+                return format_number(float(node.value))
             return node.value
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
