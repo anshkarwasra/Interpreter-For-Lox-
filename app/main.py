@@ -329,7 +329,7 @@ class Parser():
         if self.parserErr:
             return
         if self.match('true','false','nil'):
-            return self.previous().lexeme
+            return Literal(self.previous().lexeme)
         
         if self.match('NUMBER','STRING'):
             return Literal(self.previous().literal)
