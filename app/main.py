@@ -285,7 +285,7 @@ class Parser():
         self.currentIndex = 0
         self.errList = []
         self.parserErr = False
-        self.groupArr = []
+        self.tokenErrs = tokenErrs
     
     def peek(self):
         return self.tokens[self.currentIndex]
