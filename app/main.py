@@ -275,6 +275,12 @@ class Binary(Expr):
         self.operator = operator
         self.right = right
 
+def normalize_output(value):
+    if isinstance(value, bool):
+        return str(value).lower()   # 'true' or 'false'
+    if value is None:
+        return 'nil'
+    return str(value)
 
 
 
@@ -328,8 +334,12 @@ class Parser():
     def primary(self):
         if self.parserErr:
             return
-        if self.match('true','false','nil'):
-            return Literal(self.previous().lexeme)
+        if self.match('nil'):
+            return Literal(None)
+        if self.match('true'):
+            return Literal(True)
+        if self.match('false'):
+            return Literal(False)
         
         if self.match('NUMBER','STRING'):
             return Literal(self.previous().literal)
@@ -405,7 +415,7 @@ class Parser():
 # A Visitor Pattern Printer for AST
 def ast_to_string(node: Expr) -> str:
     if isinstance(node,Literal):
-        return str(node.value)
+        return normalize_output(node.value)
     if isinstance(node,Grouping):
         return f"(group {ast_to_string(node.expression)})"
     if isinstance(node,Unary):
@@ -431,11 +441,10 @@ class Evaluator:
         pass
 
     def isTruthy(self,obj):
-        if obj == None:
+        if obj is None:
             return False
-        if obj in ['true','false']:
-            print(' the obj is : ',str(obj).capitalize(),file=sys.stderr)
-            return bool(str(obj).capitalize())
+        if isinstance(obj,bool):
+            return obj
         return True
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
