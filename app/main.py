@@ -256,6 +256,8 @@ class Parser():
         self.errList = []
         self.parserErr = False
         self.tokenErrs = tokenErrs
+        self.containGroup = False
+        self.groupArr = []
     
     def peek(self):
         return self.tokens[self.currentIndex]
@@ -307,6 +309,10 @@ class Parser():
         if self.match('('):
             expr = self.expression()
             self.consume(')',"Except ')' after expression")
+            self.containGroup = True
+            if self.containGroup:
+                self.groupArr.append(expr)
+                self.containGroup = False
             return f"(group {expr})"
         
         self.errList.append(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
@@ -368,14 +374,15 @@ class Parser():
         return self.expression()
         
     
+
     def errors(self):
         return self.errList
 
 
 class Evaluator():
-    def __init__(self,parsedExp):
-        self.parsedExp = parsedExp
-
+    def __init__(self,parser):
+        self.parser = parser
+        self.parsedExp = parser.parse()
     def match(self,checkType=None,*types):
         if checkType:
             match checkType:
@@ -385,16 +392,23 @@ class Evaluator():
                         return True
                     except:
                         return False
+                case 'group':
+                    return True
+
         return self.parsedExp in types 
     
 
     def evaluate(self):
+
         if self.match('true','false','nil'):
             return self.parsedExp
         elif self.match(checkType='int'):
             normNum = str(self.parsedExp).lstrip('0')
             print(normNum,file=sys.stderr)
-            return normNum[:-2] if normNum.endswith('0') else normNum
+            return normNum[:-2] if normNum.endswith('0') else normNum   
+        elif self.match(checkType='group'):
+            print(self.parsedExp)
+
         else:
             return self.parsedExp
         
@@ -422,7 +436,7 @@ def main():
     # done some shit 
     parser = Parser(tokens)
     parsedExp = parser.parse()
-    evaluator = Evaluator(parsedExp)
+    evaluator = Evaluator(parser)
     evaluatedExp = evaluator.streamOutput()
     errorsInScan = parser.errors()
 
