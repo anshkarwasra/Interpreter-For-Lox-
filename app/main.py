@@ -246,7 +246,37 @@ class Scanner():
             if lexeme[0] in 'ABCDEFGHIJKLNMOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_':
                 self.tokens.append(Token("IDENTIFIER",lexeme,"null",self.current_line))
             else:
+
+
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
+
+
+
+# implementing AST for Parsing 
+class Expr: # base super class for all Expressions
+    pass
+
+class Literal(Expr):
+    def __init__(self,value):
+        self.value = value
+    
+class Grouping(Expr):
+    def __init__(self,expression: Expr):
+        self.expression = expression
+
+class Unary(Expr):
+    def __init__(self,operator: str, right: Expr):
+        self.operator = operator
+        self.right = right
+
+class Binary(Expr):
+    def __init__(self,left: Expr,operator: str, right: Expr):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
+
+
 
 
 class Parser():
@@ -255,8 +285,6 @@ class Parser():
         self.currentIndex = 0
         self.errList = []
         self.parserErr = False
-        self.tokenErrs = tokenErrs
-        self.containGroup = False
         self.groupArr = []
     
     def peek(self):
@@ -304,16 +332,12 @@ class Parser():
             return self.previous().lexeme
         
         if self.match('NUMBER','STRING'):
-            return self.previous().literal
+            return Literal(self.previous().literal)
         
         if self.match('('):
             expr = self.expression()
             self.consume(')',"Except ')' after expression")
-            self.containGroup = True
-            if self.containGroup:
-                self.groupArr.append(expr)
-                self.containGroup = False
-            return f"(group {expr})"
+            return Grouping(expr)
         
         self.errList.append(f"[line {self.peek().line}] Error at '{self.peek().lexeme}': Expect expression.")
         self.parserErr = True
@@ -323,8 +347,8 @@ class Parser():
     def unary(self):
         if self.match('!','-'):
             operator = self.previous().lexeme
-            expr = self.unary()
-            return f"({operator} {expr})"
+            right = self.unary()
+            return Unary(operator,right)
         return self.primary()
     
     def term(self):
@@ -359,8 +383,8 @@ class Parser():
             expr = self.binary(expr,right,operator)
         return expr
     
-    def binary(self,left,right,operator):
-        return f"({operator} {left} {right})"
+    def binary(self,left: Expr,right: Expr,operator: str):
+        return Binary(left,operator,right)
         
 
 
@@ -378,44 +402,49 @@ class Parser():
     def errors(self):
         return self.errList
 
+# A Visitor Pattern Printer for AST
+def ast_to_string(node: Expr) -> str:
+    if isinstance(node,Literal):
+        return str(node.value)
+    if isinstance(node,Grouping):
+        return f"({ast_to_string(node.expression)})"
+    if isinstance(node,Unary):
+        return f"({node.operator} {ast_to_string(node.right)})"
+    if isinstance(node,Binary):
+        left = ast_to_string(node.left)
+        right = ast_to_string(node.right)
+        return f"({left} {node.operator} {right})"
+    raise RuntimeError(f"Unknown node Type: {type(node)}")
 
-class Evaluator():
-    def __init__(self,parser):
-        self.parser = parser
-        self.parsedExp = parser.parse()
-    def match(self,checkType=None,*types):
-        if checkType:
-            match checkType:
-                case 'int':
-                    try:
-                        float(self.parsedExp)
-                        return True
-                    except:
-                        return False
-                case 'group':
-                    return True
+# Implementing Evaluator for our Interpreter 
 
-        return self.parsedExp in types 
-    
-
-    def evaluate(self):
-        print('in eavluation ',file=sys.stderr)
-        if self.match('true','false','nil'):
-            return self.parsedExp
-        elif self.match(checkType='int'):
-            normNum = str(self.parsedExp).lstrip('0')
-            print(normNum,file=sys.stderr)
-            return normNum[:-2] if normNum.endswith('0') else normNum   
-        elif self.match(checkType='group'):
-            print('in the group block',file=sys.stderr)
-            print(self.parsedExp,file=sys.stderr)
-            return self.parsedExp
-
-        else:
-            return self.parsedExp
-        
-    def streamOutput(self):
-        return self.evaluate()
+class Evaluator:
+    def __init__(self):
+        pass
+    def evaluateNode(self,node: Expr):
+        if isinstance(node,Literal):
+            return node.value
+        if isinstance(node,Grouping):
+            return self.evaluateNode(node.expression)
+        if isinstance(node,Unary):
+            right = self.evaluateNode(node.right)
+            match node.operator:
+                case '-':
+                    return -right
+                case '!':
+                    return not right
+        if isinstance(node,Binary):
+            left = self.evaluateNode(node.left)
+            right = self.evaluateNode(node.right)
+            match node.operator:
+                case '+':
+                    return left + right
+                case '-':
+                    return left - right
+                case '/':
+                    return left/right
+                case '*':
+                    return left*right
 
 
 def main():
@@ -438,14 +467,13 @@ def main():
     # done some shit 
     parser = Parser(tokens)
     parsedExp = parser.parse()
-    evaluator = Evaluator(parser)
-    evaluatedExp = evaluator.streamOutput()
+    evaluator = Evaluator()
     errorsInScan = parser.errors()
 
     match command:
         case "parse":
             if parsedExp and not parser.parserErr:
-                print(parsedExp)
+                print(ast_to_string(parsedExp))
                 sys.exit(0)
             else:
                 for err in errorsInScan:
@@ -461,7 +489,7 @@ def main():
             sys.exit(0)
 
         case "evaluate":
-            print(evaluatedExp)
+            print(evaluator.evaluateNode(parsedExp))
             sys.exit(0)
 
    
