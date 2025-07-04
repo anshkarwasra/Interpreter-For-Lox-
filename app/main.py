@@ -444,7 +444,7 @@ class Evaluator:
             right = self.evaluateNode(node.right)
             match node.operator:
                 case '-':
-                    return -right
+                    return '-'+right
                 case '!':
                     return not right
         if isinstance(node,Binary):
