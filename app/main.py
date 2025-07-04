@@ -413,7 +413,7 @@ def ast_to_string(node: Expr) -> str:
     if isinstance(node,Binary):
         left = ast_to_string(node.left)
         right = ast_to_string(node.right)
-        return f"({left} {node.operator} {right})"
+        return f"({node.operator} {left} {right})"
     raise RuntimeError(f"Unknown node Type: {type(node)}")
 
 # Implementing Evaluator for our Interpreter 
