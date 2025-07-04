@@ -432,8 +432,11 @@ class Evaluator:
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
             print(type(node.value),file=sys.stderr)
-            if float(node.value):
-                return format_number(float(node.value))
+            try:
+                if float(node.value):
+                    return format_number(float(node.value))
+            except:
+                pass
             return node.value
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
