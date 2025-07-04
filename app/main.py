@@ -423,6 +423,7 @@ class Evaluator:
         pass
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
+            print(type(node.value),file=sys.stderr)
             return node.value
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
