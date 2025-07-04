@@ -431,7 +431,7 @@ class Evaluator:
         pass
 
     def isTruthy(self,obj):
-        if isinstance(obj == None):
+        if obj == None:
             return False
         if obj in ['true','false']:
             return bool(obj)
