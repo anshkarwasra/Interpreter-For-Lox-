@@ -407,6 +407,7 @@ class Evaluator():
             print(normNum,file=sys.stderr)
             return normNum[:-2] if normNum.endswith('0') else normNum   
         elif self.match(checkType='group'):
+            print('in the group block',file=sys.stderr)
             print(self.parsedExp,file=sys.stderr)
             return self.parsedExp
 
