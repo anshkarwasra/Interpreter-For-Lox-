@@ -407,7 +407,7 @@ def ast_to_string(node: Expr) -> str:
     if isinstance(node,Literal):
         return str(node.value)
     if isinstance(node,Grouping):
-        return f"({ast_to_string(node.expression)})"
+        return f"(group {ast_to_string(node.expression)})"
     if isinstance(node,Unary):
         return f"({node.operator} {ast_to_string(node.right)})"
     if isinstance(node,Binary):
