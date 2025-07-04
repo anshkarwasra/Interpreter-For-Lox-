@@ -399,7 +399,7 @@ class Evaluator():
     
 
     def evaluate(self):
-
+        print('in eavluation ',file=sys.stderr)
         if self.match('true','false','nil'):
             return self.parsedExp
         elif self.match(checkType='int'):
