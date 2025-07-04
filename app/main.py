@@ -434,7 +434,7 @@ class Evaluator:
         if obj == None:
             return False
         if obj in ['true','false']:
-            print('the bool of the obj is : ',bool(str(obj).capitalize()),file=sys.stderr)
+            print(' the obj is : ',str(obj).capitalize(),file=sys.stderr)
             return bool(str(obj).capitalize())
         return True
     def evaluateNode(self,node: Expr):
