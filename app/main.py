@@ -463,7 +463,7 @@ class Evaluator:
                 case '-':
                     return '-'+right
                 case '!':
-                    return str(not self.isTruthy(right)).lower()
+                    return not self.isTruthy(right)
         if isinstance(node,Binary):
             left = self.evaluateNode(node.left)
             right = self.evaluateNode(node.right)
@@ -476,6 +476,9 @@ class Evaluator:
                     return left/right
                 case '*':
                     return left*right
+    def get_output(self,node: Expr):
+        evalExpr = self.evaluateNode(node)
+        return normalize_output(evalExpr)
 # why always a change
 
 def main():
@@ -520,7 +523,7 @@ def main():
             sys.exit(0)
 
         case "evaluate":
-            print(evaluator.evaluateNode(parsedExp))
+            print(evaluator.get_output(parsedExp))
             sys.exit(0)
 
    
