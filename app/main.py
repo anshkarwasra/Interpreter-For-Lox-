@@ -443,13 +443,19 @@ class Evaluator:
                     return left - right
                 case '/':
                     try:
-                        return left/right
+                        if _NUMERIC(str(left)) and _NUMERIC(str(right)):
+                            return left/right
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
                     except:
                         print('operands must be numbers',file=sys.stderr)
                         sys.exit(70)
                 case '*':
                     try:
-                        return left*right
+                        if _NUMERIC(str(left)) and _NUMERIC(str(right)):
+                            return left*right
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
                     except:
                         print('operands must be numbers',file=sys.stderr)
                         sys.exit(70)
