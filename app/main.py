@@ -237,8 +237,8 @@ def normalize_output(value):
         return str(value).lower()   # 'true' or 'false'
     if value is None:
         return 'nil'
-    if _NUMERIC.match(value):
-        s = value
+    if _NUMERIC.match(str(value)):
+        s = str(value)
         if "." in s:
             # strip off any trailing zeroes…
             s = s.rstrip("0")
