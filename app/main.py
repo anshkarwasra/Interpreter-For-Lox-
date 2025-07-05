@@ -522,7 +522,7 @@ def main():
             sys.exit(0)
 
         case "evaluate":
-            print('the parsedExp is :- ',parsedExp)
+            print('the parsedExp is :- ',parsedExp,file=sys.stderr)
             print(evaluator.get_output(parsedExp))
             sys.exit(0)
 
