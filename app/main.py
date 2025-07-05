@@ -257,8 +257,9 @@ class Expr: # base super class for all Expressions
     pass
 
 class Literal(Expr):
-    def __init__(self,value):
+    def __init__(self,value,token_type):
         self.value = value
+        self.type = token_type
     
 class Grouping(Expr):
     def __init__(self,expression: Expr):
@@ -335,14 +336,14 @@ class Parser():
         if self.parserErr:
             return
         if self.match('nil'):
-            return Literal(None)
+            return Literal(None,'NIL')
         if self.match('true'):
-            return Literal(True)
+            return Literal(True,'TRUE')
         if self.match('false'):
-            return Literal(False)
+            return Literal(False,'FALSE')
         
         if self.match('NUMBER','STRING'):
-            return Literal(self.previous().literal)
+            return Literal(self.previous().literal,self.previous().token_type)
         
         if self.match('('):
             expr = self.expression()
@@ -449,12 +450,8 @@ class Evaluator:
         print("got the following shit :- ",node,file=sys.stderr)
         if isinstance(node,Literal):
             print(node.value,file=sys.stderr)
-            try:
-
-                if float(node.value) and not isinstance(node.value,bool):
-                    return format_number(float(node.value))
-            except:
-                pass
+            if node.type == 'NUMBER':
+                return format_number(float(node.value))
             return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
