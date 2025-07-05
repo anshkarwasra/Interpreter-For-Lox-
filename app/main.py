@@ -431,13 +431,13 @@ class Evaluator:
             right = self.evaluateNode(node.right)
             match node.operator:
                 case '+':
-                    return format_number(left + right)
+                    return left + right
                 case '-':
-                    return format_number(left - right)
+                    return left - right
                 case '/':
-                    return format_number(left/right)
+                    return left/right
                 case '*':
-                    return format_number(left*right)
+                    return left*right
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
         print('The Eval Expr is :- ',evalExpr,file=sys.stderr)
