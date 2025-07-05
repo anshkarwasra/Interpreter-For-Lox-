@@ -462,9 +462,9 @@ class Evaluator:
                     return '-'+right
                 case '!':
                     return not self.isTruthy(right)
-        if isinstance(node,Binary):
-            left = self.evaluateNode(node.left)
-            right = self.evaluateNode(node.right)
+        if isinstance(node,Binary): # support 
+            left = float(self.evaluateNode(node.left))
+            right = float(self.evaluateNode(node.right))
             match node.operator:
                 case '+':
                     return left + right
