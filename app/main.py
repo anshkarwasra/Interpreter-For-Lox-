@@ -1,54 +1,10 @@
 import sys
 
-# from LinkedList import convertTolinkedList
+import re
+_NUMERIC = re.compile(r'^-?\d+(\.\d+)?$')
+
 
 import sys
-# class linkedList():
-#     def __init__(self,head):
-#         self.List = []
-#         self.head = head
-#         self.currentPtr = 0 # head node 
-
-#     def addNode(self,value):
-#         '''
-#             adds a node to the linked list 
-#         '''    
-#         self.List.append(value)
-#         self.currentPtr+=1 # increament the current pointer by one 
-#     def getCurrentValue(self):
-#         return self.List[self.currentPtr]
-    
-#     def removeNode(self):
-#         '''
-#             removes the current node
-#         '''
-#         self.List.pop()
-#         self.currentPtr -= 1
-    
-#     def traverseBack(self):
-#         '''
-#             traverses current pointer backward in the linked list 
-#         '''
-#         if (self.List[self.currentPtr] == self.head):
-#             print('currently at head node cant traverse backwards',file=sys.stderr)
-#             return False
-#         self.currentPtr -= 1
-#         return True
-    
-#     def traverseForward(self):
-#         if (self.List[self.currentPtr+1]):
-#             self.currentPtr +=1
-#             return True
-#         print('cant traverse further(at the end of list) ')
-#         return False
-
-
-# def convertTolinkedList(lst):
-#     lnkedLst = linkedList(lst[0])
-#     linkedList.List = lst
-#     return lnkedLst
-
-    
 
 
 class Stack:
@@ -281,6 +237,13 @@ def normalize_output(value):
         return str(value).lower()   # 'true' or 'false'
     if value is None:
         return 'nil'
+    if _NUMERIC.match(value):
+        s = value
+        if "." in s:
+            # strip off any trailing zeroes…
+            s = s.rstrip("0")
+            s = s.rstrip(".")
+        return s
     return str(value)
 
 
@@ -456,7 +419,7 @@ class Evaluator:
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
-            right = float(format_number(float(self.evaluateNode(node.right))))
+            right = float(self.evaluateNode(node.right))
             match node.operator:
                 case '-':
                     return -right
