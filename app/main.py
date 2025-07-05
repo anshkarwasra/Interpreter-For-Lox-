@@ -439,7 +439,7 @@ class Evaluator:
             match node.operator:
                 case '+':
                     try:
-                        if isinstance(left,bool) and isinstance(right,bool):
+                        if isinstance(left,bool) or isinstance(right,bool):
                             print('operands must be numbers',file=sys.stderr)
                             sys.exit(70)
                         return left+right
@@ -448,7 +448,7 @@ class Evaluator:
                         sys.exit(70)
                 case '-':
                     try:
-                        if isinstance(left,bool) and isinstance(right,bool):
+                        if isinstance(left,bool) or isinstance(right,bool):
                             print('operands must be numbers',file=sys.stderr)
                             sys.exit(70)
                         return left-right
@@ -457,7 +457,7 @@ class Evaluator:
                         sys.exit(70)
                 case '/':
                     try:
-                        if isinstance(left,bool) and isinstance(right,bool):
+                        if isinstance(left,bool) or isinstance(right,bool):
                             print('operands must be numbers',file=sys.stderr)
                             sys.exit(70)
                         return left/right
@@ -466,7 +466,7 @@ class Evaluator:
                         sys.exit(70)
                 case '*':
                     try:
-                        if isinstance(left,bool) and isinstance(right,bool):
+                        if isinstance(left,bool) or isinstance(right,bool):
                             print('operands must be numbers',file=sys.stderr)
                             sys.exit(70)
                         return left*right
