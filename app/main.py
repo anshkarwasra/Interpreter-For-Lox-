@@ -422,7 +422,11 @@ class Evaluator:
             right = self.evaluateNode(node.right)
             match node.operator:
                 case '-':
-                    return -right
+                    try :
+                        return -right
+                    except Exception:
+                        print('Operand must be a number.',file=sys.stderr)
+                        sys.exit(70)
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
