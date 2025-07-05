@@ -446,9 +446,9 @@ class Evaluator:
             return obj
         return True
     def evaluateNode(self,node: Expr):
-        print("got the following shit :- ",node.value,file=sys.stderr)
+        print("got the following shit :- ",node,file=sys.stderr)
         if isinstance(node,Literal):
-            print(type(node.value),file=sys.stderr)
+            print(node.value,file=sys.stderr)
             try:
                 if float(node.value):
                     return format_number(float(node.value))
