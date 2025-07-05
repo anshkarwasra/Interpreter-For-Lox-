@@ -478,6 +478,7 @@ class Evaluator:
                     return left*right
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
+        print('The Eval Expr is :- ',evalExpr,file=sys.stderr)
         return normalize_output(evalExpr)
 # why always a change
 
