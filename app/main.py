@@ -432,7 +432,6 @@ def format_number(n: float) -> str:
     if "." in s:
         # strip off any trailing zeroes…
         s = s.rstrip("0")
-        # …and if that leaves you with a trailing dot, strip it too
         s = s.rstrip(".")
     return s
 
