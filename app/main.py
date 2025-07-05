@@ -440,27 +440,21 @@ class Evaluator:
         pass
 
     def isTruthy(self,obj):
-        if obj is None or obj == 'nil':
+        if obj is None:
             return False
-        if obj == 'true':
-            return True
-        if obj == 'false':
-            return False
+        if isinstance(obj,bool):
+            return obj
         return True
     def evaluateNode(self,node: Expr):
-        print("got the following shit :- ",node,file=sys.stderr)
+        print("got the following shit :- ",node.value,file=sys.stderr)
         if isinstance(node,Literal):
             print(type(node.value),file=sys.stderr)
-            if isinstance(node.value,bool):
-                return str(node.value).lower()
-            if node.value is None:
-                return "nil"
             try:
                 if float(node.value):
                     return format_number(float(node.value))
             except:
                 pass
-            return node.value   
+            return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
