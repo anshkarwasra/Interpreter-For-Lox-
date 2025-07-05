@@ -450,7 +450,8 @@ class Evaluator:
         if isinstance(node,Literal):
             print(node.value,file=sys.stderr)
             try:
-                if float(node.value):
+
+                if float(node.value) and not isinstance(node.value,bool):
                     return format_number(float(node.value))
             except:
                 pass
