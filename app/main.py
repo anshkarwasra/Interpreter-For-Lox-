@@ -414,22 +414,21 @@ class Evaluator:
         if isinstance(node,Literal):
             print(node.value,file=sys.stderr)
             if node.type == 'NUMBER':
-                return format_number(float(node.value))
+                return float(node.value)
             return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
+            right = self.evaluateNode(node.right)
             match node.operator:
                 case '-':
-                    right = float(self.evaluateNode(node.right)) if self.evaluateNode(node.right) is not None else None
                     return -right
                 case '!':
-                    right = self.evaluateNode(node.right)
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
             
-            left = float(self.evaluateNode(node.left)) if self.evaluateNode(node.left) is not None else None
-            right = float(self.evaluateNode(node.right)) if self.evaluateNode(node.right) is not None else None
+            left = self.evaluateNode(node.left)
+            right = self.evaluateNode(node.right)
             match node.operator:
                 case '+':
                     return format_number(left + right)
