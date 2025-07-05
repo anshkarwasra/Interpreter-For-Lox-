@@ -419,11 +419,12 @@ class Evaluator:
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
-            right = float(self.evaluateNode(node.right)) if self.evaluateNode(node.right) is not None else None
             match node.operator:
                 case '-':
+                    right = float(self.evaluateNode(node.right)) if self.evaluateNode(node.right) is not None else None
                     return -right
                 case '!':
+                    right = self.evaluateNode(node.right)
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
             
