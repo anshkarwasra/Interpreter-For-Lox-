@@ -438,9 +438,23 @@ class Evaluator:
             right = self.evaluateNode(node.right)
             match node.operator:
                 case '+':
-                    return left + right
+                    try:
+                        if isinstance(left,bool) and isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left+right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
                 case '-':
-                    return left - right
+                    try:
+                        if isinstance(left,bool) and isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left-right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
                 case '/':
                     try:
                         if isinstance(left,bool) and isinstance(right,bool):
