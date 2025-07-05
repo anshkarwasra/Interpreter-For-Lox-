@@ -456,7 +456,7 @@ class Evaluator:
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
-            right = float(self.evaluateNode(node.right))
+            right = float(format_number(float(self.evaluateNode(node.right))))
             match node.operator:
                 case '-':
                     return -right
