@@ -426,8 +426,9 @@ class Evaluator:
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
-            left = float(self.evaluateNode(node.left))
-            right = float(self.evaluateNode(node.right))
+            
+            left = float(self.evaluateNode(node.left)) if self.evaluateNode(node.left) is not None else None
+            right = float(self.evaluateNode(node.right)) if self.evaluateNode(node.right) is not None else None
             match node.operator:
                 case '+':
                     return format_number(left + right)
