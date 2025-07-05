@@ -456,10 +456,10 @@ class Evaluator:
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
-            right = self.evaluateNode(node.right)
+            right = float(self.evaluateNode(node.right))
             match node.operator:
                 case '-':
-                    return '-'+right
+                    return -right
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
