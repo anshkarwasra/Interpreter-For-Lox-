@@ -423,7 +423,7 @@ class Evaluator:
             match node.operator:
                 case '-':
                     try :
-                        if not _NUMERIC.match(right):
+                        if not _NUMERIC.match(str(right)):
                             print('Operand must be a number.',file=sys.stderr)
                             sys.exit(70)
                         return -right
