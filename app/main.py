@@ -424,11 +424,11 @@ class Evaluator:
                 case '-':
                     try :
                         if not _NUMERIC.match(right):
-                            print('Operand must be a number.',file=sys.std)
+                            print('Operand must be a number.',file=sys.stderr)
                             sys.exit(70)
                         return -right
                     except Exception:
-                        print('Operand must be a number.',file=sys.std)
+                        print('Operand must be a number.',file=sys.stderr)
                         sys.exit(70)
                 case '!':
                     return not self.isTruthy(right)
