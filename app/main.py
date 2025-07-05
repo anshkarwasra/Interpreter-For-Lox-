@@ -232,12 +232,12 @@ class Binary(Expr):
         self.operator = operator
         self.right = right
 
-def normalize_output(value):
+def normalize_output(value,roundOff=True):
     if isinstance(value, bool):
         return str(value).lower()   # 'true' or 'false'
     if value is None:
         return 'nil'
-    if _NUMERIC.match(str(value)):
+    if roundOff and  _NUMERIC.match(str(value)):
         s = str(value)
         if "." in s:
             # strip off any trailing zeroes…
@@ -379,7 +379,7 @@ class Parser():
 # A Visitor Pattern Printer for AST
 def ast_to_string(node: Expr) -> str:
     if isinstance(node,Literal):
-        return normalize_output(node.value)
+        return normalize_output(node.value,roundOff=False)
     if isinstance(node,Grouping):
         return f"(group {ast_to_string(node.expression)})"
     if isinstance(node,Unary):
