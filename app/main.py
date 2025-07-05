@@ -423,9 +423,12 @@ class Evaluator:
             match node.operator:
                 case '-':
                     try :
+                        if not _NUMERIC.match(right):
+                            print('Operand must be a number.',file=sys.std)
+                            sys.exit(70)
                         return -right
                     except Exception:
-                        print('Operand must be a number.',file=sys.stderr)
+                        print('Operand must be a number.',file=sys.std)
                         sys.exit(70)
                 case '!':
                     return not self.isTruthy(right)
