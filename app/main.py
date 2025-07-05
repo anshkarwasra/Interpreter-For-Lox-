@@ -454,7 +454,7 @@ class Evaluator:
                     return format_number(float(node.value))
             except:
                 pass
-            return normalize_output(node.value) 
+            return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
         if isinstance(node,Unary): # handle cases for unary operator
