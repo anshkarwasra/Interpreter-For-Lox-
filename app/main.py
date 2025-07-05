@@ -442,9 +442,17 @@ class Evaluator:
                 case '-':
                     return left - right
                 case '/':
-                    return left/right
+                    try:
+                        return left/right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
                 case '*':
-                    return left*right
+                    try:
+                        return left*right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
                 case '>':
                     return left > right
                 case '<':
