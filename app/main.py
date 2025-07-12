@@ -170,7 +170,10 @@ class Scanner():
         # Add EOF token
         self.tokens.append(Token("EOF", "", "null", self.current_line))
         
-        return self.tokens, self.error_logs
+        return {
+            'tokens':self.tokens, 
+            'errors':self.error_logs
+        }
     
     def add_token(self, lexeme):
         """Add a token to the tokens list or add an error if token is not recognized"""
@@ -232,6 +235,14 @@ class Binary(Expr):
         self.operator = operator
         self.right = right
 
+class PrintStmt():
+    def __int__(self,expr: Expr):
+        self.expr = expr
+
+class ExprStmt():
+    def __init__(self,expr: Expr):
+        self.expr = expr
+
 def normalize_output(value,roundOff=True):
     if isinstance(value, bool):
         return str(value).lower()   # 'true' or 'false'
@@ -254,7 +265,7 @@ class Parser():
         self.tokens = tokenList
         self.currentIndex = 0
         self.errList = []
-        self.parserErr = False
+        self.parserErr = False 
         self.tokenErrs = tokenErrs
     
     def peek(self):
@@ -366,10 +377,29 @@ class Parser():
     def expression(self):
         return self.equality()
     
+    def statement(self):
+        if self.match("PRINT"):
+            return self.printStatement()
+        return self.expressionStatement()
+    
+    def printStatement(self):
+        expr = self.expression()
+        self.consume(';',"expected ; after value.")
+        return PrintStmt(expr)
+    def expressionStatement(self):
+        expr = self.expression()
+        self.consume(';',"expected ; after value.")
+        return ExprStmt(expr)
+    
+    
+    
     def parse(self):
         if self.tokenErrs is not None:
             return
-        return self.expression()
+        statements = []
+        while not  self.isAtEnd():
+            statements.append(self.statement())
+        return statements
         
     
 
@@ -411,6 +441,10 @@ class Evaluator:
         return True
     def evaluateNode(self,node: Expr):
         print("got the following shit :- ",node,file=sys.stderr)
+        if isinstance(node,PrintStmt):
+            print(node.expr)
+        if isinstance(node,ExprStmt):
+            pass
         if isinstance(node,Literal):
             print(node.value,file=sys.stderr)
             if node.type == 'NUMBER':
@@ -517,7 +551,36 @@ class Evaluator:
         evalExpr = self.evaluateNode(node)
         print('The Eval Expr is :- ',evalExpr,file=sys.stderr)
         return normalize_output(evalExpr)
-# why always a change
+
+
+
+class Interpreter:
+    def __init__(self,inputProgram):
+        self.Tokenizer = Scanner()
+        self.Evaluator = Evaluator()
+        self.stateMents = None
+        self.inp = inputProgram
+        self.Parser = Parser(self.tokanize(self.inp)['tokens'])
+    def interpret(self):
+        '''
+            Executes the Given Program
+        '''
+        for statement in self.statementParser:
+            self.execute(statement)
+    def execute(self,statement):
+        self.statementParser.statement(statement)
+
+    def tokanize(self):
+        return self.Tokenizer.scan_tokens(self.inp)
+    
+    def parseTokens(self):
+        return {
+            'parsedTokens' : self.Parser.parse(),
+            'errors': self.Parser.errors()
+        }
+    def EvaluateParsedTokens(self):
+        return self.Evaluator.get_output(self.parseTokens()['parsedTokens'])
+
 
 def main():
     if len(sys.argv) < 3:
@@ -534,17 +597,14 @@ def main():
         exit(1)
 
 
-    scanner = Scanner(file_contents)
-    tokens, errors = scanner.scan_tokens()
-    # done some shit 
-    parser = Parser(tokens)
-    parsedExp = parser.parse()
-    evaluator = Evaluator()
-    errorsInScan = parser.errors()
+    interpreter = Interpreter(list(file_contents))
+
 
     match command:
         case "parse":
-            if parsedExp and not parser.parserErr:
+            parsedExp = interpreter.parseTokens()['parsedTokens'] 
+            errorsInScan = interpreter.parseTokens()['errors']
+            if parsedExp and not errorsInScan:
                 print(ast_to_string(parsedExp))
                 sys.exit(0)
             else:
@@ -552,6 +612,8 @@ def main():
                     print(err,file=sys.stderr)
                 sys.exit(65)
         case "tokenize":
+            tokens = interpreter.tokanize()['tokens']
+            errors = interpreter.tokanize()['errors']
             for token in tokens:
                 print(token)
             if errors:
@@ -561,8 +623,7 @@ def main():
             sys.exit(0)
 
         case "evaluate":
-            print('the parsedExp is :- ',parsedExp,file=sys.stderr)
-            print(evaluator.get_output(parsedExp))
+            print(interpreter.EvaluateParsedTokens())
             sys.exit(0)
 
    
