@@ -235,11 +235,11 @@ class Binary(Expr):
         self.operator = operator
         self.right = right
 
-class PrintStmt():
+class PrintStmt:
     def __int__(self,expr: Expr):
         self.expr = expr
 
-class ExprStmt():
+class ExprStmt:
     def __init__(self,expr: Expr):
         self.expr = expr
 
