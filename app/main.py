@@ -378,7 +378,7 @@ class Parser():
         return self.equality()
     
     def statement(self):
-        if self.match("PRINT"):
+        if self.match("print"):
             return self.printStatement()
         return self.expressionStatement()
     
