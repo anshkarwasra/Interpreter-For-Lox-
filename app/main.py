@@ -553,7 +553,7 @@ class Evaluator:
 
 class Interpreter:
     def __init__(self,inputProgram):
-        self.Tokenizer = Scanner()
+        self.Tokenizer = Scanner(inputProgram)
         self.Evaluator = Evaluator()
         self.stateMents = None
         self.inp = inputProgram
