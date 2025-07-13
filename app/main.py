@@ -383,7 +383,6 @@ class Parser():
         return self.expressionStatement()
     
     def printStatement(self):
-        self.consume('','idk')
         expr = self.expression()
         self.consume(';',"expected ; after value.")
         return PrintStmt(expr)
