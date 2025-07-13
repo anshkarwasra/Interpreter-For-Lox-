@@ -278,7 +278,7 @@ class Parser():
 
     def match(self,*types):
         for type in types:
-            print('checking for the type',type,file=sys.stderr)
+            # print('checking for the type',type,file=sys.stderr)
             if self.check(type):
                 self.advance()
                 return True
@@ -294,6 +294,8 @@ class Parser():
         if self.isAtEnd():
             return False
         token = self.peek()
+        print(f"check: token_type={token.token_type} lexeme={token.lexeme} expected={type}", file=sys.stderr)
+
         if token.token_type == type:
             return True
         if token.lexeme  == type:
@@ -379,7 +381,7 @@ class Parser():
         return self.equality()
     
     def statement(self):
-        if self.match("print "):
+        if self.match("print"):
             return self.printStatement()
         return self.expressionStatement()
     
