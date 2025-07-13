@@ -409,10 +409,12 @@ class Parser():
     
     
     
-    def parse(self):
+    def parse(self,parseTokenOnly=False):
         if self.tokenErrs is not None:
             return None
-        return self.statement()
+        if not parseTokenOnly:
+            return self.statement()
+        return self.expression()
         
     
 
@@ -582,14 +584,14 @@ class Interpreter:
     def tokanize(self):
         return self.Tokenizer.scan_tokens()
     
-    def parseTokens(self):
+    def parseTokens(self,parseTokenOnly=False):
         return {
-            'parsedTokens' : self.Parser.parse(),
+            'parsedTokens' : self.Parser.parse(parseTokenOnly=parseTokenOnly),
             'errors': self.Parser.errors()
         }
         
     def EvaluateParsedTokens(self):
-        return self.Evaluator.get_output(self.parseTokens()['parsedTokens'])
+        return self.Evaluator.get_output(self.parseTokens(parseTokenOnly=True)['parsedTokens'])
     
     def run(self):
         """Run the interpreter"""
@@ -649,7 +651,7 @@ def main():
             interpreter.run()
             sys.exit(0)
         case "evaluate":
-            print(interpreter.run())
+            print(interpreter.EvaluateParsedTokens())
             sys.exit(0)
 
    
