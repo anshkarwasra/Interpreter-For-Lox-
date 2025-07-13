@@ -396,10 +396,7 @@ class Parser():
     def parse(self):
         if self.tokenErrs is not None:
             return
-        statements = []
-        while not  self.isAtEnd():
-            statements.append(self.statement())
-        return statements
+        return self.statement()
         
     
 
@@ -621,6 +618,17 @@ def main():
                     print(err,file=sys.stderr)
                 sys.exit(65)
             sys.exit(0)
+        case "run":
+            parsedExp = interpreter.parseTokens()['parsedTokens'] 
+            errorsInScan = interpreter.parseTokens()['errors']
+            if parsedExp and not errorsInScan:
+                print(ast_to_string(parsedExp))
+                sys.exit(0)
+            else:
+                for err in errorsInScan:
+                    print(err,file=sys.stderr)
+                sys.exit(65)
+
 
         case "evaluate":
             print(interpreter.EvaluateParsedTokens())
