@@ -628,8 +628,8 @@ def main():
 
     match command:
         case "parse":
-            parsedExp = interpreter.parseTokens()['parsedTokens'] 
-            errorsInScan = interpreter.parseTokens()['errors']
+            parsedExp = interpreter.parseTokens(parseTokenOnly=True)['parsedTokens'] 
+            errorsInScan = interpreter.parseTokens(parseTokenOnly=True)['errors']
             if parsedExp and not errorsInScan:
                 print(ast_to_string(parsedExp))
                 sys.exit(0)
@@ -654,10 +654,6 @@ def main():
             print(interpreter.EvaluateParsedTokens())
             sys.exit(0)
 
-   
-        
-
-   
 
 if __name__ == "__main__":
     main()
