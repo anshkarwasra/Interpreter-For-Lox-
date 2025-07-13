@@ -557,18 +557,17 @@ class Interpreter:
         self.Evaluator = Evaluator()
         self.stateMents = None
         self.inp = inputProgram
-        self.Parser = Parser(self.tokanize(self.inp)['tokens'])
+        self.Parser = Parser(self.tokanize()['tokens'])
     def interpret(self):
         '''
             Executes the Given Program
         '''
         for statement in self.statementParser:
             self.execute(statement)
-    def execute(self,statement):
-        self.statementParser.statement(statement)
+    
 
     def tokanize(self):
-        return self.Tokenizer.scan_tokens(self.inp)
+        return self.Tokenizer.scan_tokens()
     
     def parseTokens(self):
         return {
