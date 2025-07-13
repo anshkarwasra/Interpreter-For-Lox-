@@ -649,7 +649,7 @@ def main():
             interpreter.run()
             sys.exit(0)
         case "evaluate":
-            print(interpreter.EvaluateParsedTokens())
+            print(interpreter.run())
             sys.exit(0)
 
    
