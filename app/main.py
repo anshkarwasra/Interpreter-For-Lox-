@@ -278,6 +278,7 @@ class Parser():
 
     def match(self,*types):
         for type in types:
+            print('checking for the type',type,file=sys.stderr)
             if self.check(type):
                 self.advance()
                 return True
@@ -386,6 +387,8 @@ class Parser():
         expr = self.expression()
         self.consume(';',"expected ; after value.")
         return PrintStmt(expr)
+    
+
     def expressionStatement(self):
         expr = self.expression()
         self.consume(';',"expected ; after value.")
