@@ -236,7 +236,7 @@ class Binary(Expr):
         self.right = right
 
 class PrintStmt:
-    def __int__(self,expr: Expr):
+    def __init__(self,expr: Expr):
         self.expr = expr
 
 class ExprStmt:
