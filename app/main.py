@@ -511,6 +511,7 @@ class Evaluator:
             if node.type == 'NUMBER':
                 return float(node.value)
             if node.type == 'IDENTIFIER':
+                print('the node is :- ',node,' and its value is :- ',node.value,file=sys.stderr)
                 val = self.env.accessVar(str(node.value))
                 return val
             return node.value 
