@@ -391,6 +391,12 @@ class Parser():
     def expression(self):
         return self.equality()
     
+    def add_statement(self):
+        while self.match('\n'):
+            stmt = self.statement()
+        return stmt
+
+    
     def statement(self):
         if self.match("print"):
             return self.printStatement()
@@ -413,7 +419,9 @@ class Parser():
         if self.tokenErrs is not None:
             return None
         if not parseTokenOnly:
-            return self.statement()
+            stmts = []
+            while not self.isAtEnd():
+                stmts.append(self.add_statement())
         return self.expression()
         
     
@@ -455,13 +463,14 @@ class Evaluator:
             return obj
         return True
         
-    def execute(self, stmt):
+    def execute(self, stmts):
         """Execute a statement"""
-        if isinstance(stmt, PrintStmt):
-            value = self.evaluateNode(stmt.expr)
-            print(normalize_output(value))
-        elif isinstance(stmt, ExprStmt):
-            self.evaluateNode(stmt.expr)
+        for stmt in stmts:
+            if isinstance(stmt, PrintStmt):
+                value = self.evaluateNode(stmt.expr)
+                print(normalize_output(value))
+            elif isinstance(stmt, ExprStmt):
+                self.evaluateNode(stmt.expr)
             
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
