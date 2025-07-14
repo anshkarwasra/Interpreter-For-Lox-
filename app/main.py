@@ -293,7 +293,7 @@ class Parser():
         if self.isAtEnd():
             return False
         token = self.peek()
-        print('got the following token:-',token,'\nchecking for the following:- ',type,file=sys.stderr)
+        # print('got the following token:-',token,'\nchecking for the following:- ',type,file=sys.stderr)
         # For keywords like 'false', 'true', 'nil', 'print', check the lexeme
         if type in ['false', 'true', 'nil', 'print']:
             return token.lexeme == type
@@ -642,7 +642,7 @@ def main():
                 sys.exit(65)
         case "tokenize":
             result = interpreter.tokanize()
-            tokens,errors = result['parsedTokens'],result['errors']
+            tokens,errors = result['tokens'],result['errors']
             for token in tokens:
                 print(token)
             if errors:
