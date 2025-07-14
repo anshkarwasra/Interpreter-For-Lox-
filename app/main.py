@@ -293,7 +293,7 @@ class Parser():
         if self.isAtEnd():
             return False
         token = self.peek()
-        # print('got the following token:-',token,'\nchecking for the following:- ',type,file=sys.stderr)
+        print('got the following token:-',token,'\nchecking for the following:- ',type,file=sys.stderr)
         # For keywords like 'false', 'true', 'nil', 'print', check the lexeme
         if type in ['false', 'true', 'nil', 'print']:
             return token.lexeme == type
@@ -394,7 +394,9 @@ class Parser():
     def add_statement(self):
         stmt = None
         while not self.match('\n') and not self.isAtEnd():
+            print('inside the loop',file=sys.stderr)
             stmt = self.statement()
+            print('got the following statement',stmt,file=sys.stderr)
         return stmt
 
     
