@@ -579,7 +579,10 @@ class Interpreter:
         self.Evaluator = Evaluator()
         self.stateMents = None
         self.inp = inputProgram
-        self.Parser = Parser(self.tokanize()['tokens'])
+        self.scannerResult = self.tokanize()
+        self.tokens = self.scannerResult['tokens']
+        self.errorsInScanning = self.scannerResult['errors']
+        self.Parser = Parser(self.tokens)
     
     def tokanize(self):
         return self.Tokenizer.scan_tokens()
@@ -641,8 +644,8 @@ def main():
                     print(err,file=sys.stderr)
                 sys.exit(65)
         case "tokenize":
-            result = interpreter.tokanize()
-            tokens,errors = result['tokens'],result['errors']
+            tokens =  interpreter.tokens
+            errors=  interpreter.errorsInScanning
             for token in tokens:
                 print(token)
             if errors:
