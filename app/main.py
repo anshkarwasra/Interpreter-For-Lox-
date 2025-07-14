@@ -393,7 +393,7 @@ class Parser():
     
     def add_statement(self):
         stmt = None
-        while self.match('\n'):
+        while not self.match('\n') and not self.isAtEnd():
             stmt = self.statement()
         return stmt
 
