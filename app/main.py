@@ -391,15 +391,7 @@ class Parser():
     def expression(self):
         return self.equality()
     
-    def add_statement(self):
-        stmt = None
-        print('the following are the all tokens ',[token.lexeme for token in self.tokens],file=sys.stderr)
-        while not self.match('\n') and not self.isAtEnd():
-            # print('inside the loop',file=sys.stderr)
-            stmt = self.statement()
-            print('got the following statement',stmt,file=sys.stderr)
-        return stmt
-
+    
     
     def statement(self):
         if self.match("print"):
@@ -425,7 +417,7 @@ class Parser():
         if not parseTokenOnly:
             stmts = []
             while not self.isAtEnd():
-                stmts.append(self.add_statement())
+                stmts.append(self.statement())
         return self.expression()
         
     
