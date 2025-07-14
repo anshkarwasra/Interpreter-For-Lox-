@@ -628,8 +628,11 @@ def main():
 
     match command:
         case "parse":
-            parsedExp = interpreter.parseTokens(parseTokenOnly=True)['parsedTokens'] 
-            errorsInScan = interpreter.parseTokens(parseTokenOnly=True)['errors']
+            # Instead of calling parseTokens() twice, call it once:
+            result = interpreter.parseTokens(parseTokenOnly=True)
+            parsedExp = result['parsedTokens']
+            errorsInScan = result['errors']
+
             if parsedExp and not errorsInScan:
                 print(ast_to_string(parsedExp))
                 sys.exit(0)
@@ -638,8 +641,8 @@ def main():
                     print(err,file=sys.stderr)
                 sys.exit(65)
         case "tokenize":
-            tokens = interpreter.tokanize()['tokens']
-            errors = interpreter.tokanize()['errors']
+            result = interpreter.tokanize()
+            tokens,errors = result['parsedTokens'],result['errors']
             for token in tokens:
                 print(token)
             if errors:
