@@ -392,6 +392,7 @@ class Parser():
         return self.equality()
     
     def add_statement(self):
+        stmt = None
         while self.match('\n'):
             stmt = self.statement()
         return stmt
