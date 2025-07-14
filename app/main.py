@@ -417,7 +417,7 @@ class Parser():
         return self.expressionStatement()
     
     def varStatement(self):
-        identifier = self.consume("IDENTIFIER","expected a variable name") # how do i consume the identifier? 
+        identifier = self.consume("IDENTIFIER","expected a variable name").lexeme # how do i consume the identifier? 
         expr = None 
         if self.match('='):
             expr = self.expression()
@@ -494,14 +494,14 @@ class Evaluator:
     def execute(self, stmts):
         for stmt in stmts:
             if isinstance(stmt, PrintStmt):
-                print('the value before eval is :- ',stmt.expr,file=sys.stderr)
                 value = self.evaluateNode(stmt.expr)
-                print('the value is :- ',value,file=sys.stderr)
                 print(normalize_output(value))
             elif isinstance(stmt, ExprStmt):
                 self.evaluateNode(stmt.expr)
             elif isinstance(stmt,VarStmt):
+                print('the value before eval is :- ',stmt.expr.value,file=sys.stderr)
                 value = self.evaluateNode(stmt.value)
+                print('the value is :- ',value,file=sys.stderr)
                 self.env.define(str(stmt.identifier),value)
 
             
