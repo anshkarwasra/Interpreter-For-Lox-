@@ -461,7 +461,6 @@ class Evaluator:
         return True
         
     def execute(self, stmts):
-        """Execute a statement"""
         for stmt in stmts:
             if isinstance(stmt, PrintStmt):
                 value = self.evaluateNode(stmt.expr)
