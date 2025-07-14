@@ -393,6 +393,7 @@ class Parser():
     
     def add_statement(self):
         stmt = None
+        print('the following are the all tokens ',self.tokens)
         while not self.match('\n') and not self.isAtEnd():
             print('inside the loop',file=sys.stderr)
             stmt = self.statement()
