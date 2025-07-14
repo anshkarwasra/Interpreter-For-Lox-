@@ -243,6 +243,20 @@ class ExprStmt:
     def __init__(self,expr: Expr):
         self.expr = expr
 
+class VarStmt:
+    def __init__(self,value: Expr,indetifier:Token):
+        self.value = value
+        self.identifier = indetifier
+
+class Enviorment:
+    def __init__(self):
+        self.map = {}
+    
+    def define(self,name,value):
+        self.map[name] = value
+    def accessVar(self,name):
+        return self.map[name]
+
 def normalize_output(value,roundOff=True):
     if isinstance(value, bool):
         return str(value).lower()   # 'true' or 'false'
@@ -330,6 +344,8 @@ class Parser():
         
         if self.match('NUMBER','STRING'):
             return Literal(self.previous().literal,self.previous().token_type)
+        if self.match('IDENTIFIER'):
+            return Literal(self.previous().literal,'IDENTIFIER')
         
         if self.match('('):
             expr = self.expression()
@@ -398,6 +414,19 @@ class Parser():
             return self.printStatement()
         return self.expressionStatement()
     
+    def varStatement(self):
+        identifier = self.consume("IDENTIFIER","expected a variable name") # how do i consume the identifier? 
+        expr = None 
+        if self.match('='):
+            expr = self.expression()
+        self.consume(';','expected ; after variable declaration')
+        return VarStmt(identifier,expr)
+    
+    def declaration(self):
+        if self.match("var"):
+            return self.varStatement()
+        return self.statement()
+    
     def printStatement(self):
         expr = self.expression()
         self.consume(';',"Expect ';' after value.")
@@ -417,7 +446,7 @@ class Parser():
         if not parseTokenOnly:
             stmts = []
             while not self.isAtEnd():
-                stmts.append(self.statement())
+                stmts.append(self.declaration())
             return stmts
         return self.expression()
         
@@ -450,8 +479,8 @@ def format_number(n: float) -> str:
     return s
 
 class Evaluator:
-    def __init__(self):
-        pass
+    def __init__(self,env: Enviorment):
+        self.env = env
 
     def isTruthy(self,obj):
         if obj is None:
@@ -467,11 +496,19 @@ class Evaluator:
                 print(normalize_output(value))
             elif isinstance(stmt, ExprStmt):
                 self.evaluateNode(stmt.expr)
+            elif isinstance(stmt,VarStmt):
+                value = self.evaluateNode(stmt.value)
+                self.env.define(str(stmt.identifier),value)
+
             
     def evaluateNode(self,node: Expr):
+
         if isinstance(node,Literal):
             if node.type == 'NUMBER':
                 return float(node.value)
+            if node.type == 'IDENTIFIER':
+                val = self.env.accessVar(str(node.value))
+                return val
             return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
