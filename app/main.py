@@ -422,7 +422,7 @@ class Parser():
         if self.match('='):
             expr = self.expression()
         self.consume(';','expected ; after variable declaration')
-        return VarStmt(identifier,expr)
+        return VarStmt(expr,identifier)
     
     def declaration(self):
         if self.match("var"):
