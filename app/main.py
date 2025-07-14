@@ -253,8 +253,10 @@ class Enviorment:
         self.map = {}
     
     def define(self,name,value):
+        print('got the following name and value',name,value,file=sys.stderr)
         self.map[name] = value
     def accessVar(self,name):
+        print('got the following name:- ',file=sys.stderr)
         return self.map[name]
 
 def normalize_output(value,roundOff=True):
