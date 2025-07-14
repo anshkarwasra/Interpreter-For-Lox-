@@ -68,7 +68,7 @@ class Scanner():
         self.error_logs = []
         self.current_line = 1
         
-        # Define token types
+        # Define the token types
         self.token_types = {
             '(': "LEFT_PAREN",
             ')': "RIGHT_PAREN",
@@ -293,7 +293,7 @@ class Parser():
         if self.isAtEnd():
             return False
         token = self.peek()
-        
+        print('got the following token:-',token,'\nchecking for the following:- ',type)
         # For keywords like 'false', 'true', 'nil', 'print', check the lexeme
         if type in ['false', 'true', 'nil', 'print']:
             return token.lexeme == type
