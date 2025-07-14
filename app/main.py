@@ -494,7 +494,9 @@ class Evaluator:
     def execute(self, stmts):
         for stmt in stmts:
             if isinstance(stmt, PrintStmt):
+                print('the value before eval is :- ',stmt.expr,file=sys.stderr)
                 value = self.evaluateNode(stmt.expr)
+                print('the value is :- ',value,file=sys.stderr)
                 print(normalize_output(value))
             elif isinstance(stmt, ExprStmt):
                 self.evaluateNode(stmt.expr)
