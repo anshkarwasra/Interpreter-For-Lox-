@@ -418,6 +418,7 @@ class Parser():
             stmts = []
             while not self.isAtEnd():
                 stmts.append(self.statement())
+            return stmts
         return self.expression()
         
     
