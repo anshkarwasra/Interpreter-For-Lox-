@@ -345,9 +345,9 @@ class Parser():
             return Literal(False,'FALSE')
         
         if self.match('NUMBER','STRING'):
-            print('---------------sending following data to Literal---------\n\n',self.previous().literal,file=sys.stderr)
             return Literal(self.previous().literal,self.previous().token_type)
         if self.match('IDENTIFIER'):
+            print('---------------sending following data to Literal---------\n\n',self.previous().literal,file=sys.stderr)
             return Literal(self.previous().literal,'IDENTIFIER')
         
         if self.match('('):
