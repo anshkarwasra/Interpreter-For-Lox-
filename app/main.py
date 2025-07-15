@@ -1,10 +1,623 @@
 import sys
 
-from Scanner import Scanner
-from utility import Enviorment
-from Evaluator import Evaluator
-from Parser import Parser
-from utility import ast_to_string
+import re
+_NUMERIC = re.compile(r'^-?\d+(\.\d+)?$')
+
+
+import sys
+
+
+class Stack:
+    def __init__(self):
+        self.array = []
+    
+    def push(self, eli):
+        self.array.append(eli)
+    
+    def pop(self):
+        if not self.is_empty():
+            return self.array.pop()
+        else:
+            return None
+    
+    def seek(self):
+        if not self.is_empty():
+            return self.array[-1]
+        else:
+            return None
+
+    def is_empty(self):
+        return len(self.array) == 0
+    
+    def matchParen(self):
+        if len(self.array) >= 2 and (self.seek() == ')' and  self.array[-2] == '('):
+            self.array.pop()
+            return True
+        return False
+        
+    
+
+    def size(self):
+        return len(self.array)
+
+
+
+def handleTrailingZeros(lexeme):
+    stripedLexeme = lexeme.rstrip('0')
+    if len(stripedLexeme.split('.')[1]) > 0:
+        return stripedLexeme
+    return stripedLexeme + '0'       
+
+class Token():
+    def __init__(self, token_type, lexeme, literal, line):
+        self.token_type = token_type
+        self.lexeme = lexeme
+        self.literal = literal
+        self.line = line
+    
+    def __str__(self):
+        return f"{self.token_type} {self.lexeme} {self.literal}"
+
+
+
+
+class Scanner():
+    def __init__(self, source):
+        self.source = source
+        self.tokens = []
+        self.error_logs = []
+        self.current_line = 1
+        
+        # Define the token types
+        self.token_types = {
+            '(': "LEFT_PAREN",
+            ')': "RIGHT_PAREN",
+            '{': "LEFT_BRACE",
+            '}': "RIGHT_BRACE",
+            ',': "COMMA",
+            '.': "DOT",
+            '-': "MINUS",
+            '+': "PLUS",
+            ';': "SEMICOLON",
+            '/': "SLASH",
+            '*': "STAR",
+            '=': "EQUAL",
+            '==': "EQUAL_EQUAL",
+            '!': "BANG",
+            '!=': "BANG_EQUAL",
+            '<': "LESS",
+            '>': "GREATER",
+            '>=': "GREATER_EQUAL",
+            '<=': "LESS_EQUAL"
+        }
+        self.reservedKeywords = ['and','class','else','false','for','fun','if','nil','or','print','return','super','this','true','var','while']
+        self.ignorable_chars = [' ', '\t', '\n']
+        self.operators_list = ['!=', '==', '<=', '>=', '//']
+    
+    @staticmethod
+    def isDigit(char):
+        return char >= '0' and char <= '9'
+    
+    
+
+    def scan_tokens(self):
+        """Scan the source and produce tokens"""
+        i = 0
+        
+        while i < len(self.source):
+            # Check for two-character operators
+            if i < len(self.source) - 1 and (self.source[i] + self.source[i+1] in self.operators_list):
+                if self.source[i] + self.source[i+1] == '//':
+                    # Skip comments
+                    i += 2
+                    while i < len(self.source) and self.source[i] != '\n':
+                        i += 1
+                    if i < len(self.source) and self.source[i] == '\n':
+                        self.current_line += 1
+                        i += 1
+                    continue
+                
+                # Handle two-character tokens
+                self.add_token(self.source[i] + self.source[i+1])
+                i += 2
+            else:
+                # Handle single character tokens 
+                if self.isDigit(self.source[i]):
+                    num = ''
+                    while i < len(self.source) and  self.isDigit(self.source[i]):
+                        num += self.source[i]
+                        i +=1
+                    if i < len(self.source) - 1 and (self.source[i] == '.' and self.isDigit(self.source[i+1])):
+                        num += '.'
+                        i+=1
+                        while i < len(self.source) and  self.isDigit(self.source[i]):
+                            num += self.source[i]
+                            i +=1
+                    if i < len(self.source) and self.source[i] == '\n':
+                        self.current_line +=1
+                        i +=1
+                    self.add_token(num)
+                
+
+                elif self.source[i] == '"':
+                    strLetral = f'{self.source[i]}'
+                    i+=1
+                    while i < len(self.source) and self.source[i] != '"':
+                        strLetral += self.source[i]
+                        i+=1
+                    try:
+                        strLetral += self.source[i]
+                        if i < len(self.source) and self.source[i] == '\n':
+                            self.current_line +=1
+                        self.add_token(strLetral)
+                        i+=1
+                    except Exception as err:
+                        self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string.")
+                    
+                elif self.source[i].lower() in 'abcdefghijklmnopqrstuvwxyz_':
+                    identifier = ''
+                    while i < len(self.source) and (self.source[i].isalnum() or self.source[i] == '_'):
+                        identifier += self.source[i]
+                        i +=1
+                    self.add_token(identifier)
+
+                else:
+                    if self.source[i] == '\n':
+                        self.current_line += 1
+                    self.add_token(self.source[i])
+                    i += 1
+        
+        # Add EOF token
+        self.tokens.append(Token("EOF", "", "null", self.current_line))
+        
+        return {
+            'tokens':self.tokens, 
+            'errors':self.error_logs
+        }
+    
+    def add_token(self, lexeme):
+        """Add a token to the tokens list or add an error if token is not recognized"""
+        if lexeme in self.ignorable_chars:
+            return
+
+        if lexeme in self.reservedKeywords:
+            self.tokens.append(Token(f'{lexeme.upper()}',lexeme,"null",self.current_line))
+            return
+        if self.isDigit(lexeme[0]):
+            if '.' in lexeme:
+                self.tokens.append(Token("NUMBER",lexeme,f"{handleTrailingZeros(lexeme)}",self.current_line))
+            else:
+                self.tokens.append(Token("NUMBER",lexeme,f"{lexeme}.0",self.current_line))
+            return
+
+        if lexeme[0] == '"':
+            if lexeme[0] == lexeme[len(lexeme)-1]:
+                token_type = "STRING"
+                self.tokens.append(Token(token_type,lexeme,f"{lexeme[1:len(lexeme)-1]}",self.current_line))  
+            else:   
+                self.error_logs.append(f"[line {self.current_line}] Error: Unterminated string")
+            return 
+
+        if lexeme in self.token_types:
+            token_type = self.token_types[lexeme]
+            self.tokens.append(Token(token_type, lexeme, "null", self.current_line))
+        else:
+            if lexeme[0] in 'ABCDEFGHIJKLNMOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_':
+                self.tokens.append(Token("IDENTIFIER",lexeme,"null",self.current_line))
+            else:
+
+
+                self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
+
+
+
+# implementing AST for Parsing 
+class Expr: # base super class for all Expressions
+    pass
+
+class Literal(Expr):
+    def __init__(self,value,token_type):
+        self.value = value
+        self.type = token_type
+    
+class Grouping(Expr):
+    def __init__(self,expression: Expr):
+        self.expression = expression
+
+class Unary(Expr):
+    def __init__(self,operator: str, right: Expr):
+        self.operator = operator
+        self.right = right
+
+class Binary(Expr):
+    def __init__(self,left: Expr,operator: str, right: Expr):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
+class PrintStmt:
+    def __init__(self,expr: Expr):
+        self.expr = expr
+
+class ExprStmt:
+    def __init__(self,expr: Expr):
+        self.expr = expr
+
+class VarStmt:
+    def __init__(self,value: Expr,indetifier:Token):
+        self.value = value
+        self.identifier = indetifier
+
+class Enviorment:
+    def __init__(self):
+        self.map = {}
+    
+    def define(self,name,value):
+        print('got the following name and value',name,value,file=sys.stderr)
+        self.map[name] = value
+    def accessVar(self,name):
+        print('got the following name:- ',name,file=sys.stderr)
+        return self.map[name]
+
+def normalize_output(value,roundOff=True):
+    if isinstance(value, bool):
+        return str(value).lower()   # 'true' or 'false'
+    if value is None:
+        return 'nil'
+    if roundOff and  _NUMERIC.match(str(value)):
+        s = str(value)
+        if "." in s:
+            # strip off any trailing zeroes…
+            s = s.rstrip("0")
+            s = s.rstrip(".")
+        return s
+    return str(value)
+
+
+
+
+class Parser():
+    def __init__(self,tokenList,tokenErrs=None):
+        self.tokens = tokenList
+        self.currentIndex = 0
+        self.errList = []
+        self.parserErr = False 
+        self.tokenErrs = tokenErrs
+    
+    def peek(self):
+        return self.tokens[self.currentIndex]
+    
+    def advance(self):
+        if not self.isAtEnd():
+            self.currentIndex += 1
+        return self.previous()
+
+    def match(self,*types):
+        for type in types:
+            if self.check(type):
+                self.advance()
+                return True
+        return False
+    
+    def isAtEnd(self):
+        return self.peek().token_type == 'EOF'    
+        
+    def previous(self,mag=1):
+        return self.tokens[self.currentIndex - mag]
+    
+    def check(self,type):
+        if self.isAtEnd():
+            return False
+        token = self.peek()
+        # print('got the following token:-',token,'\nchecking for the following:- ',type,file=sys.stderr)
+        # For keywords like 'false', 'true', 'nil', 'print', check the lexeme
+        if type in ['false', 'true', 'nil', 'print']:
+            return token.lexeme == type
+        
+        # For operators and other tokens, check token_type
+        if token.token_type == type:
+            return True
+        
+        # Also check lexeme for operators
+        if token.lexeme == type:
+            return True
+            
+        return False
+    
+    def consume(self,type,message):
+        if self.check(type):
+            return self.advance()
+        current_token = self.peek()
+        self.errList.append(f"{message} Got {current_token.lexeme}")
+        self.parserErr = True
+        return None
+
+    
+    def primary(self):
+        if self.parserErr:
+            return None
+            
+        if self.match('nil'):
+            return Literal(None,'NIL')
+        if self.match('true'):
+            return Literal(True,'TRUE')
+        if self.match('false'):
+            return Literal(False,'FALSE')
+        
+        if self.match('NUMBER','STRING'):
+            return Literal(self.previous().literal,self.previous().token_type)
+        if self.match('IDENTIFIER'):
+            print('---------------sending following data to Literal---------\n\n',self.previous().literal,file=sys.stderr)
+            return Literal(self.previous().literal,'IDENTIFIER')
+        
+        if self.match('('):
+            expr = self.expression()
+            self.consume(')',"Expect ')' after expression.")
+            return Grouping(expr)
+        
+        current_token = self.peek()
+        self.errList.append(f"[line {current_token.line}] Error at '{current_token.lexeme}': Expect expression.")
+        self.parserErr = True
+        return None
+    
+
+    
+    def unary(self):
+        if self.match('!','-'):
+            operator = self.previous().lexeme
+            right = self.unary()
+            return Unary(operator,right)
+        return self.primary()
+    
+    def term(self):
+        expr = self.factor()
+        while (self.match('+','-')):
+            operator = self.previous().lexeme
+            right = self.factor()
+            expr = self.binary(expr,right,operator)
+        return expr
+    
+    def factor(self):
+        expr = self.unary()
+        while (self.match('/','*')):
+            operator = self.previous().lexeme
+            right = self.unary()
+            expr = self.binary(expr,right,operator)
+        return expr
+    
+    def comparison(self):
+        expr = self.term()
+        while (self.match('>','<','>=','<=')):
+            operator = self.previous().lexeme
+            right = self.term()
+            expr = self.binary(expr,right,operator)
+        return expr
+
+    def equality(self):
+        expr = self.comparison()
+        while (self.match('==','!=')):
+            operator = self.previous().lexeme
+            right = self.comparison()
+            expr = self.binary(expr,right,operator)
+        return expr
+    
+    def binary(self,left: Expr,right: Expr,operator: str):
+        return Binary(left,operator,right)
+        
+
+
+    
+    def expression(self):
+        return self.equality()
+    
+    
+    
+    def statement(self):
+        if self.match("print"):
+            return self.printStatement()
+        return self.expressionStatement()
+    
+    def varStatement(self):
+        identifier = self.consume("IDENTIFIER","expected a variable name").lexeme # how do i consume the identifier? 
+        expr = None 
+        if self.match('='):
+            expr = self.expression()
+        self.consume(';','expected ; after variable declaration')
+        return VarStmt(expr,identifier)
+    
+    def declaration(self):
+        if self.match("var"):
+            return self.varStatement()
+        return self.statement()
+    
+    def printStatement(self):
+        expr = self.expression()
+        self.consume(';',"Expect ';' after value.")
+        return PrintStmt(expr)
+    
+
+    def expressionStatement(self):
+        expr = self.expression()
+        self.consume(';',"Expect ';' after expression.")
+        return ExprStmt(expr)
+    
+    
+    
+    def parse(self,parseTokenOnly=False):
+        if self.tokenErrs is not None:
+            return None
+        if not parseTokenOnly:
+            stmts = []
+            while not self.isAtEnd():
+                stmts.append(self.declaration())
+            return stmts
+        return self.expression()
+        
+    
+
+    def errors(self):
+        return self.errList
+
+# A Visitor Pattern Printer for AST
+def ast_to_string(node: Expr) -> str:
+    if isinstance(node,Literal):
+        return normalize_output(node.value,roundOff=False)
+    if isinstance(node,Grouping):
+        return f"(group {ast_to_string(node.expression)})"
+    if isinstance(node,Unary):
+        return f"({node.operator} {ast_to_string(node.right)})"
+    if isinstance(node,Binary):
+        left = ast_to_string(node.left)
+        right = ast_to_string(node.right)
+        return f"({node.operator} {left} {right})"
+    raise RuntimeError(f"Unknown node Type: {type(node)}")
+
+# Implementing Evaluator for our Interpreter 
+def format_number(n: float) -> str:
+    s = f"{n}"          # e.g. "13.0", "12.1", "12.10"
+    if "." in s:
+        # strip off any trailing zeroes…
+        s = s.rstrip("0")
+        s = s.rstrip(".")
+    return s
+
+class Evaluator:
+    def __init__(self,env: Enviorment):
+        self.env = env
+
+    def isTruthy(self,obj):
+        if obj is None:
+            return False
+        if isinstance(obj,bool):
+            return obj
+        return True
+        
+    def execute(self, stmts):
+        for stmt in stmts:
+            if isinstance(stmt, PrintStmt):
+                value = self.evaluateNode(stmt.expr)
+                print(normalize_output(value))
+            elif isinstance(stmt, ExprStmt):
+                self.evaluateNode(stmt.expr)
+            elif isinstance(stmt,VarStmt):
+                print('the value before eval is :- ',stmt.value,file=sys.stderr)
+                value = self.evaluateNode(stmt.value)
+                print('the value is :- ',value,file=sys.stderr)
+                self.env.define(str(stmt.identifier),value)
+
+            
+    def evaluateNode(self,node: Expr):
+
+        if isinstance(node,Literal):
+            if node.type == 'NUMBER':
+                return float(node.value)
+            if node.type == 'IDENTIFIER':
+                print('the node is :- ',node,' and its value is :- ',node.value,file=sys.stderr)
+                val = self.env.accessVar(str(node.value))
+                return val
+            return node.value 
+        if isinstance(node,Grouping):
+            return self.evaluateNode(node.expression)
+        if isinstance(node,Unary): # handle cases for unary operator
+            right = self.evaluateNode(node.right)
+            match node.operator:
+                case '-':
+                    try :
+                        if not _NUMERIC.match(str(right)):
+                            print('Operand must be a number.',file=sys.stderr)
+                            sys.exit(70)
+                        return -right
+                    except Exception:
+                        print('Operand must be a number.',file=sys.stderr)
+                        sys.exit(70)
+                case '!':
+                    return not self.isTruthy(right)
+        if isinstance(node,Binary): 
+            print('thats a binary!',file=sys.stderr)
+            left = self.evaluateNode(node.left)
+            right = self.evaluateNode(node.right)
+            match node.operator:
+                case '+':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left+right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '-':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left-right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '/':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left/right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '*':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left*right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '>':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left>right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '<':
+                    try:
+                        print('yo',file=sys.stderr)
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left<right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '>=':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left>=right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '<=':
+                    try:
+                        if isinstance(left,bool) or isinstance(right,bool):
+                            print('operands must be numbers',file=sys.stderr)
+                            sys.exit(70)
+                        return left<=right
+                    except:
+                        print('operands must be numbers',file=sys.stderr)
+                        sys.exit(70)
+                case '==':
+                    return left == right
+                case '!=':
+                    return left != right
+                    
+    def get_output(self,node: Expr):
+        evalExpr = self.evaluateNode(node)
+        return normalize_output(evalExpr)
 
 
 
