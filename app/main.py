@@ -519,7 +519,7 @@ class Evaluator:
             return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
-        if isinstance(node,Unary): # handle cases for unary operator
+        if isinstance(node,Unary):
             right = self.evaluateNode(node.right)
             match node.operator:
                 case '-':
