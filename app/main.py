@@ -253,10 +253,8 @@ class Enviorment:
         self.map = {}
     
     def define(self,name,value):
-        print('got the following name and value',name,value,file=sys.stderr)
         self.map[name] = value
     def accessVar(self,name):
-        print('got the following name:- ',name,file=sys.stderr)
         return self.map[name]
 
 def normalize_output(value,roundOff=True):
@@ -512,9 +510,12 @@ class Evaluator:
             if node.type == 'NUMBER':
                 return float(node.value)
             if node.type == 'IDENTIFIER':
-                print('the node is :- ',node,' and its value is :- ',node.value,file=sys.stderr)
-                val = self.env.accessVar(str(node.value))
-                return val
+                try:
+                    val = self.env.accessVar(str(node.value))
+                    return val
+                except:
+                    print(f"name {node.lexeme} does not exists")
+                    sys.exit(70)
             return node.value 
         if isinstance(node,Grouping):
             return self.evaluateNode(node.expression)
