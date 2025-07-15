@@ -514,7 +514,7 @@ class Evaluator:
                     val = self.env.accessVar(str(node.value))
                     return val
                 except:
-                    print(f"name {node.value} does not exists")
+                    print(f"name {node.value} does not exists",file=sys.stderr)
                     sys.exit(70)
             return node.value 
         if isinstance(node,Grouping):
