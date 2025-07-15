@@ -418,7 +418,7 @@ class Parser():
         return self.expressionStatement()
     
     def varStatement(self):
-        identifier = self.consume("IDENTIFIER","expected a variable name").lexeme # how do i consume the identifier? 
+        identifier = self.consume("IDENTIFIER","expected a variable name").lexeme 
         expr = None 
         if self.match('='):
             expr = self.expression()
