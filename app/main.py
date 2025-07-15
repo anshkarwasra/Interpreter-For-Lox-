@@ -310,7 +310,6 @@ class Parser():
             return False
         token = self.peek()
         # print('got the following token:-',token,'\nchecking for the following:- ',type,file=sys.stderr)
-        # For keywords like 'false', 'true', 'nil', 'print', check the lexeme
         if type in ['false', 'true', 'nil', 'print']:
             return token.lexeme == type
         
