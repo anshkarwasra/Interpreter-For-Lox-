@@ -68,7 +68,6 @@ class Scanner():
         self.error_logs = []
         self.current_line = 1
         
-        # Define the token types
         self.token_types = {
             '(': "LEFT_PAREN",
             ')': "RIGHT_PAREN",
