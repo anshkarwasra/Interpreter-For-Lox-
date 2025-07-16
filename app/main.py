@@ -519,7 +519,7 @@ class Evaluator:
 
             
     def evaluateNode(self,node: Expr):
-
+        print('the node is of type',node,file=sys.stderr)
         if isinstance(node,Literal):
             if node.type == 'NUMBER':
                 return float(node.value)
