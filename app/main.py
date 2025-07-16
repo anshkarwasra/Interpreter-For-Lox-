@@ -414,7 +414,7 @@ class Parser():
         if self.match('='):
             value = self.assignment()
             if isinstance(leftExpr,Literal) and leftExpr.type == 'IDENTIFIER':
-                print('inside the assignment block and got a var',file=sys.stderr)
+                # print('inside the assignment block and got a var',file=sys.stderr)
                 return Asgin(leftExpr.value,value)
         return leftExpr
     
@@ -429,7 +429,7 @@ class Parser():
         return self.expressionStatement()
     
     def varStatement(self):
-        print('inside the varStmt',file=sys.stderr)
+        # print('inside the varStmt',file=sys.stderr)
         identifier = self.consume("IDENTIFIER","expected a variable name").lexeme 
         expr = None 
         if self.match('='):
@@ -519,7 +519,7 @@ class Evaluator:
 
             
     def evaluateNode(self,node: Expr):
-        print('the node is of type',node,file=sys.stderr)
+        # print('the node is of type',node,file=sys.stderr)
         if isinstance(node,Literal):
             if node.type == 'NUMBER':
                 return float(node.value)
@@ -630,9 +630,9 @@ class Evaluator:
                 case '!=':
                     return left != right
         if isinstance(node,Asgin):
-            print('inside the assignvar eval block',file=sys.stderr)
+            # print('inside the assignvar eval block',file=sys.stderr)
             self.env.assign(str(node.name),node.value)
-            print('assigned some shit ',file=sys.stderr)
+            # print('assigned some shit ',file=sys.stderr)
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
