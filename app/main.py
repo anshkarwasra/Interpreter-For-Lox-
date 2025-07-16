@@ -629,11 +629,10 @@ class Evaluator:
                 case '!=':
                     return left != right
         if isinstance(node,Asgin):
-            # print('inside the assignvar eval block',file=sys.stderr)
-            # print('the details of the asign node is :- ',node.name,self.evaluateNode(node.value),file=sys.stderr)
-            self.env.assign(str(node.name),self.evaluateNode(node.value))
-            # print('assigned some shit ',file=sys.stderr)
-            return self.evaluateNode(node.value)
+            # Evaluate the value once and store it
+            value = self.evaluateNode(node.value)
+            self.env.assign(str(node.name), value)
+            return value  # Return the already evaluated value
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
