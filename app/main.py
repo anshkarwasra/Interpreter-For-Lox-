@@ -631,6 +631,7 @@ class Evaluator:
                     return left != right
         if isinstance(node,Asgin):
             # print('inside the assignvar eval block',file=sys.stderr)
+            print('the details of the asign node is :- ',node.name,node.value,file=sys.stderr)
             self.env.assign(str(node.name),node.value)
             # print('assigned some shit ',file=sys.stderr)
                     
