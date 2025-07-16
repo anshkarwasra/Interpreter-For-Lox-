@@ -247,6 +247,11 @@ class VarStmt:
         self.value = value
         self.identifier = indetifier
 
+class Asgin:
+    def __init__(self,name,value: Expr):
+        self.name = name
+        self.value =  value
+
 class Enviorment:
     def __init__(self):
         self.map = {}
@@ -255,6 +260,8 @@ class Enviorment:
         self.map[name] = value
     def accessVar(self,name):
         return self.map[name]
+    def assign(self,name,value):
+        self.map[name] = value
 
 def normalize_output(value,roundOff=True):
     if isinstance(value, bool):
@@ -402,10 +409,16 @@ class Parser():
         return Binary(left,operator,right)
         
 
-
+    def assignment(self):
+        leftExpr = self.equality()
+        if self.match('='):
+            value = self.assignment()
+            if isinstance(leftExpr,Literal) and leftExpr.type == 'IDENTIFIER':
+                return Asgin(leftExpr.value,value)
+        return leftExpr
     
     def expression(self):
-        return self.equality()
+        return self.assignment()
     
     
     
@@ -614,6 +627,8 @@ class Evaluator:
                     return left == right
                 case '!=':
                     return left != right
+            if isinstance(node,Asgin):
+                self.env.assign(str(node.name),node.value)
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
