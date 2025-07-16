@@ -410,11 +410,11 @@ class Parser():
         
 
     def assignment(self):
-        print('inside the assignment block',file=sys.stderr)
         leftExpr = self.equality()
         if self.match('='):
             value = self.assignment()
             if isinstance(leftExpr,Literal) and leftExpr.type == 'IDENTIFIER':
+                print('inside the assignment block and got a var',file=sys.stderr)
                 return Asgin(leftExpr.value,value)
         return leftExpr
     
