@@ -634,6 +634,7 @@ class Evaluator:
             # print('the details of the asign node is :- ',node.name,self.evaluateNode(node.value),file=sys.stderr)
             self.env.assign(str(node.name),self.evaluateNode(node.value))
             # print('assigned some shit ',file=sys.stderr)
+            return self.evaluateNode(node.value)
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
