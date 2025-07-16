@@ -351,7 +351,7 @@ class Parser():
         if self.match('NUMBER','STRING'):
             return Literal(self.previous().literal,self.previous().token_type)
         if self.match('IDENTIFIER'):
-            print('---------------sending following data to Literal---------\n\n',self.previous().lexeme,file=sys.stderr)
+            print('---------------sending following data to Literal---------\n',self.previous().lexeme,file=sys.stderr)
             return Literal(self.previous().lexeme,'IDENTIFIER')
         
         if self.match('('):
@@ -410,6 +410,7 @@ class Parser():
         
 
     def assignment(self):
+        print('inside the assignment block',file=sys.stderr)
         leftExpr = self.equality()
         if self.match('='):
             value = self.assignment()
@@ -428,6 +429,7 @@ class Parser():
         return self.expressionStatement()
     
     def varStatement(self):
+        print('inside the varStmt',file=sys.stderr)
         identifier = self.consume("IDENTIFIER","expected a variable name").lexeme 
         expr = None 
         if self.match('='):
