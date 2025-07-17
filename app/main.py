@@ -534,10 +534,8 @@ class Evaluator:
         stmts=  block.declarations
         prevEnv = self.env
         self.env = Enviorment(parent=prevEnv)
-        try:
-            self.execute(stmts)
-        finally:
-            self.env = prevEnv
+        self.execute(stmts)
+        self.env = prevEnv
         
         
     def execute(self, stmts):
@@ -563,7 +561,7 @@ class Evaluator:
                 return float(node.value)
             if node.type == 'IDENTIFIER':
                 try:
-                    val = self.env.accessVar(str(node.value))
+                    val = self.env.accessVar(node.value)
                     return val
                 except:
                     print(f"name {node.value} does not exists",file=sys.stderr)
