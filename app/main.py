@@ -517,6 +517,7 @@ class Evaluator:
         return True
     
     def executeBlock(self,block: Block):
+        print('the current env dict is :- ',self.env.map,file=sys.stderr)
         stmts = block.declarations
         previousEnv = self.env
         self.env = Enviorment(map=previousEnv.map)
