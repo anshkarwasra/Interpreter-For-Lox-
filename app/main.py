@@ -252,6 +252,7 @@ class Asgin:
         self.name = name
         self.value =  value
 
+
 class Enviorment:
     def __init__(self):
         self.map = {}
@@ -277,7 +278,9 @@ def normalize_output(value,roundOff=True):
         return s
     return str(value)
 
-
+class Block:
+    def __init__(self,declarations): 
+        self.declarations = declarations
 
 
 class Parser():
@@ -425,6 +428,8 @@ class Parser():
     def statement(self):
         if self.match("print"):
             return self.printStatement()
+        if self.match("LEFT_BRACE"):
+            return self.block()
         return self.expressionStatement()
     
     def varStatement(self):
@@ -441,6 +446,14 @@ class Parser():
             return self.varStatement()
         return self.statement()
     
+    def block(self):
+        stmts = []
+        while not self.match('RIGHT_BRACE') and not self.isAtEnd():
+            stmts.append(self.declaration())
+        self.consume('}',"Expected } after block.")
+        return Block(stmts)
+
+    
     def printStatement(self):
         expr = self.expression()
         self.consume(';',"Expect ';' after value.")
@@ -452,8 +465,8 @@ class Parser():
         self.consume(';',"Expect ';' after expression.")
         return ExprStmt(expr)
     
-    
-    
+   
+
     def parse(self,parseTokenOnly=False):
         if self.tokenErrs is not None:
             return None
@@ -502,8 +515,19 @@ class Evaluator:
         if isinstance(obj,bool):
             return obj
         return True
+    
+    def executeBlock(self,block: Block):
+        stmts = block.declarations
+        currentEnv = Enviorment()
+        previousEnv = self.env
+        self.execute(stmts,currentEnv)
+        self.env = previousEnv
         
-    def execute(self, stmts):
+        
+    def execute(self, stmts,env=None):
+        if env:
+            self.env = env
+        
         for stmt in stmts:
             if isinstance(stmt, PrintStmt):
                 value = self.evaluateNode(stmt.expr)
@@ -515,6 +539,8 @@ class Evaluator:
                 value = self.evaluateNode(stmt.value)
                 print('the value is :- ',value,file=sys.stderr)
                 self.env.define(str(stmt.identifier),value)
+            elif isinstance(stmt,Block):
+                self.executeBlock(stmt)
 
             
     def evaluateNode(self,node: Expr):
