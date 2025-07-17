@@ -334,7 +334,6 @@ class Parser():
         if self.check(type):
             return self.advance()
         current_token = self.peek()
-        print('the current token type is :-',current_token.token_type,file=sys.stderr)
         self.errList.append(f"{message} Got {current_token.lexeme}")
         self.parserErr = True
         return None
@@ -449,8 +448,9 @@ class Parser():
     
     def block(self):
         stmts = []
-        while not self.match('RIGHT_BRACE') and not self.isAtEnd():
+        while not self.check('RIGHT_BRACE') and not self.isAtEnd():
             stmts.append(self.declaration())
+        self.previous()
         self.consume('}',"Expected } after block.")
         return Block(stmts)
 
