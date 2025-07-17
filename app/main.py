@@ -261,7 +261,7 @@ class Enviorment:
     def define(self,name,value):
         self.map[name] = value
     def accessVar(self,name):
-        if self.map:
+        if name in self.map:
             return self.map[name]
         if self.parent:
             return self.parent.accessVar()
