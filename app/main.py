@@ -534,9 +534,9 @@ class Evaluator:
             elif isinstance(stmt, ExprStmt):
                 self.evaluateNode(stmt.expr)
             elif isinstance(stmt,VarStmt):
-                print('the value before eval is :- ',stmt.value,file=sys.stderr)
+                # print('the value before eval is :- ',stmt.value,file=sys.stderr)
                 value = self.evaluateNode(stmt.value)
-                print('the value is :- ',value,file=sys.stderr)
+                # print('the value is :- ',value,file=sys.stderr)
                 self.env.define(str(stmt.identifier),value)
             elif isinstance(stmt,Block):
                 self.executeBlock(stmt)
