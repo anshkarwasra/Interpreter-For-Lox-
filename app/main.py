@@ -517,13 +517,14 @@ class Evaluator:
         return True
     
     def executeBlock(self,block: Block):
-        print('the current env dict is :- ',self.env.map,file=sys.stderr)
+        print('at start of executing this block env dict is :- ',self.env.map,file=sys.stderr)
         stmts = block.declarations
         previousEnv = self.env
         self.env = Enviorment(map=previousEnv.map)
         self.execute(stmts)
+        print('after executing inner block the current env dict is :- ',self.env.map,file=sys.stderr)
         self.env = previousEnv
-        print('after executing inner block the env dict is :- ',self.env.map,file=sys.stderr)
+        print('and the env dict of prev env is :- ',previousEnv.map,file=sys.stderr)
         
         
     def execute(self, stmts):
