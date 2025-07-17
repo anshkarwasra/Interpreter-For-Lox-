@@ -518,15 +518,13 @@ class Evaluator:
     
     def executeBlock(self,block: Block):
         stmts = block.declarations
-        currentEnv = Enviorment(map=self.env.map)
         previousEnv = self.env
-        self.execute(stmts,currentEnv)
+        self.env = Enviorment(map=previousEnv.map)
+        self.execute(stmts)
         self.env = previousEnv
         
         
-    def execute(self, stmts,env=None):
-        if env:
-            self.env = env
+    def execute(self, stmts):
         
         for stmt in stmts:
             if isinstance(stmt, PrintStmt):
