@@ -254,15 +254,29 @@ class Asgin:
 
 
 class Enviorment:
-    def __init__(self,map = {}):
-        self.map = map
+    def __init__(self,parent=None):
+        self.map = {}
+        self.parent = parent
     
     def define(self,name,value):
         self.map[name] = value
     def accessVar(self,name):
-        return self.map[name]
+        if self.map:
+            return self.map[name]
+        if self.parent:
+            return self.parent.accessVar()
+        raise NameError(f"name {name} is not defined")
+
     def assign(self,name,value):
-        self.map[name] = value
+        if name in self.map:
+            self.map[name] = value
+            return
+        elif self.parent:
+            self.parent.assign(name,value)
+            return
+        else:
+            raise NameError(f"name {name} is not defined")
+
 
 def normalize_output(value,roundOff=True):
     if isinstance(value, bool):
@@ -517,14 +531,13 @@ class Evaluator:
         return True
     
     def executeBlock(self,block: Block):
-        print('at start of executing this block env dict is :- ',self.env.map,file=sys.stderr)
-        stmts = block.declarations
-        previousEnv = self.env
-        self.env = Enviorment(map=previousEnv.map)
-        self.execute(stmts)
-        print('after executing inner block the current env dict is :- ',self.env.map,file=sys.stderr)
-        self.env = previousEnv
-        print('and the env dict of prev env is :- ',previousEnv.map,file=sys.stderr)
+        stmts=  block.declarations
+        prevEnv = self.env
+        self.env = Enviorment(parent=prevEnv)
+        try:
+            self.execute(stmts)
+        finally:
+            self.env = prevEnv
         
         
     def execute(self, stmts):
