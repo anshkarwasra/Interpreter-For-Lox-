@@ -254,8 +254,8 @@ class Asgin:
 
 
 class Enviorment:
-    def __init__(self):
-        self.map = {}
+    def __init__(self,map = {}):
+        self.map = map
     
     def define(self,name,value):
         self.map[name] = value
@@ -518,7 +518,7 @@ class Evaluator:
     
     def executeBlock(self,block: Block):
         stmts = block.declarations
-        currentEnv = Enviorment()
+        currentEnv = Enviorment(map=self.env.map)
         previousEnv = self.env
         self.execute(stmts,currentEnv)
         self.env = previousEnv
