@@ -416,7 +416,6 @@ class Parser():
         if self.match('='):
             value = self.assignment()
             if isinstance(leftExpr,Literal) and leftExpr.type == 'IDENTIFIER':
-                # print('inside the assignment block and got a var',file=sys.stderr)
                 return Asgin(leftExpr.value,value)
         return leftExpr
     
