@@ -549,7 +549,7 @@ class Evaluator:
             elif isinstance(stmt,VarStmt):
                 value = self.evaluateNode(stmt.value)
                 # print('the value is :- ',value,file=sys.stderr)
-                self.env.define(stmt.identifier,value)
+                self.env.define(str(stmt.identifier),value)
             elif isinstance(stmt,Block):
                 self.executeBlock(stmt)
 
@@ -561,7 +561,7 @@ class Evaluator:
                 return float(node.value)
             if node.type == 'IDENTIFIER':
                 try:
-                    val = self.env.accessVar(node.value)
+                    val = self.env.accessVar(str(node.value))
                     return val
                 except:
                     print(f"name {node.value} does not exists",file=sys.stderr)
