@@ -264,7 +264,7 @@ class Enviorment:
         if name in self.map:
             return self.map[name]
         if self.parent:
-            return self.parent.accessVar()
+            return self.parent.accessVar(name)
         raise NameError(f"name {name} is not defined")
 
     def assign(self,name,value):
