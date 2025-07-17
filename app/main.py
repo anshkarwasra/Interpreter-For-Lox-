@@ -523,6 +523,7 @@ class Evaluator:
         self.env = Enviorment(map=previousEnv.map)
         self.execute(stmts)
         self.env = previousEnv
+        print('after executing inner block the env dict is :- ',self.env.map,file=sys.stderr)
         
         
     def execute(self, stmts):
