@@ -561,7 +561,7 @@ class Evaluator:
             self.execute(stmt.ifBranch)
         elif (stmt.elseBranch != None):
             self.execute(stmt.elseBranch)
-        
+        return None
         
         
     def execute(self, stmts):
