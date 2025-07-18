@@ -558,28 +558,30 @@ class Evaluator:
 
     def executeIfStmt(self,stmt: IfStmt):
         if (self.isTruthy(stmt.condition)):
-            self.execute(stmt.ifBranch)
+            self.executeStmt(stmt.ifBranch)
         elif (stmt.elseBranch != None):
-            self.execute(stmt.elseBranch)
+            self.executeStmt(stmt.elseBranch)
         return None
         
-        
+    def executeStmt(self,stmt):
+        if isinstance(stmt, PrintStmt):
+            value = self.evaluateNode(stmt.expr)
+            print(normalize_output(value))
+        elif isinstance(stmt, ExprStmt):
+            self.evaluateNode(stmt.expr)
+        elif isinstance(stmt,VarStmt):
+            value = self.evaluateNode(stmt.value)
+            # print('the value is :- ',value,file=sys.stderr)
+            self.env.define(str(stmt.identifier),value)
+        elif isinstance(stmt,Block):
+            self.executeBlock(stmt)
+        elif isinstance(stmt,IfStmt):
+            self.executeIfStmt(stmt)
+
     def execute(self, stmts):
         
         for stmt in stmts:
-            if isinstance(stmt, PrintStmt):
-                value = self.evaluateNode(stmt.expr)
-                print(normalize_output(value))
-            elif isinstance(stmt, ExprStmt):
-                self.evaluateNode(stmt.expr)
-            elif isinstance(stmt,VarStmt):
-                value = self.evaluateNode(stmt.value)
-                # print('the value is :- ',value,file=sys.stderr)
-                self.env.define(str(stmt.identifier),value)
-            elif isinstance(stmt,Block):
-                self.executeBlock(stmt)
-            elif isinstance(stmt,IfStmt):
-                self.executeIfStmt(stmt)
+            self.executeStmt(stmt)
 
             
     def evaluateNode(self,node: Expr):
