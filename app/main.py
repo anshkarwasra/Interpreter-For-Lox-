@@ -296,6 +296,11 @@ class Block:
     def __init__(self,declarations): 
         self.declarations = declarations
 
+class IfStmt:
+    def __init__(self,condition,ifBranch,elseBranch):
+        self.condition =  condition
+        self.ifBranch = ifBranch
+        self.elseBranch = elseBranch
 
 class Parser():
     def __init__(self,tokenList,tokenErrs=None):
@@ -443,7 +448,21 @@ class Parser():
             return self.printStatement()
         if self.match("LEFT_BRACE"):
             return self.block()
+        if self.match('if'):
+            return self.ifStmt()
         return self.expressionStatement()
+    
+    def ifStmt(self):
+        self.consume('(',"expected ( after if keyword.")
+        expr = self.expression()
+        self.consume('(',"expected ) after if condition.")
+        ifBranch = self.statement()
+        elseBranch = None
+        if self.match('else'):
+            elseBranch = self.statement()
+        return IfStmt(expr,ifBranch,elseBranch)
+
+
     
     def varStatement(self):
         # print('inside the varStmt',file=sys.stderr)
@@ -536,6 +555,13 @@ class Evaluator:
         self.env = Enviorment(parent=prevEnv)
         self.execute(stmts)
         self.env = prevEnv
+
+    def executeIfStmt(self,stmt: IfStmt):
+        if (self.isTruthy(stmt.condition)):
+            self.execute(stmt.ifBranch)
+        elif (stmt.elseBranch != None):
+            self.execute(stmt.elseBranch)
+        
         
         
     def execute(self, stmts):
@@ -552,6 +578,8 @@ class Evaluator:
                 self.env.define(str(stmt.identifier),value)
             elif isinstance(stmt,Block):
                 self.executeBlock(stmt)
+            elif isinstance(stmt,IfStmt):
+                self.executeIfStmt(stmt)
 
             
     def evaluateNode(self,node: Expr):
