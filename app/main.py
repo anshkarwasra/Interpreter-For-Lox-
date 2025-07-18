@@ -529,7 +529,6 @@ def ast_to_string(node: Expr) -> str:
         return f"({node.operator} {left} {right})"
     raise RuntimeError(f"Unknown node Type: {type(node)}")
 
-# Implementing Evaluator for our Interpreter 
 def format_number(n: float) -> str:
     s = f"{n}"          # e.g. "13.0", "12.1", "12.10"
     if "." in s:
