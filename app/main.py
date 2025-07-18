@@ -455,7 +455,7 @@ class Parser():
     def ifStmt(self):
         self.consume('(',"expected ( after if keyword.")
         expr = self.expression()
-        self.consume('(',"expected ) after if condition.")
+        self.consume(')',"expected ) after if condition.")
         ifBranch = self.statement()
         elseBranch = None
         if self.match('else'):
