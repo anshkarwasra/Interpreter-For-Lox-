@@ -557,7 +557,7 @@ class Evaluator:
         self.env = prevEnv
 
     def executeIfStmt(self,stmt: IfStmt):
-        if (self.isTruthy(stmt.condition)):
+        if (self.isTruthy(self.evaluateNode(stmt.condition))):
             self.executeStmt(stmt.ifBranch)
         elif (stmt.elseBranch != None):
             self.executeStmt(stmt.elseBranch)
