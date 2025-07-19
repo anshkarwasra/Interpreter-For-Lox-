@@ -563,7 +563,6 @@ class Evaluator:
         self.env = env
 
     def isTruthy(self,obj):
-        print('got the following object to evaluate:- ',obj,file=sys.stderr)
         if obj is None:
             return False
         if isinstance(obj,bool):
@@ -729,7 +728,9 @@ class Evaluator:
             self.env.assign(str(node.name), value)
             return value  # Return the already evaluated value
         if isinstance(node,LogicOperators):
-            self.executeLogicalExpr(node)
+            out = self.executeLogicalExpr(node)
+            print('got the following output :- ',out,file=sys.stderr)
+            return out
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
