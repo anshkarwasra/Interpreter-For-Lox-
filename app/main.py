@@ -726,7 +726,7 @@ class Evaluator:
             # Evaluate the value once and store it
             value = self.evaluateNode(node.value)
             self.env.assign(str(node.name), value)
-            return value  # Return the already evaluated value
+            return value 
         if isinstance(node,LogicOperators):
             out = self.executeLogicalExpr(node)
             print('got the following output :- ',out,file=sys.stderr)
