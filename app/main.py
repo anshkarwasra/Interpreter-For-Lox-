@@ -302,6 +302,12 @@ class IfStmt:
         self.ifBranch = ifBranch
         self.elseBranch = elseBranch
 
+class LogicOperators(Expr):
+    def __init__(self,operator,leftExpr,rightExpr):
+        self.operator = operator
+        self.leftExpr = leftExpr
+        self.rightExpr = rightExpr
+
 class Parser():
     def __init__(self,tokenList,tokenErrs=None):
         self.tokens = tokenList
@@ -429,9 +435,24 @@ class Parser():
     def binary(self,left: Expr,right: Expr,operator: str):
         return Binary(left,operator,right)
         
+    def _and(self):
+        expr = self.equality()
+        while (self.match('and')):
+            operator = self.previous()
+            right = self.equality()
+            expr = LogicOperators(operator,expr,right)
+        return expr
+
+    def _or(self):
+        expr = self._and()
+        while (self.match('or')):
+            operator = self.previous()
+            right = self._and()
+            expr = LogicOperators(operator,expr,right)
+        return expr
 
     def assignment(self):
-        leftExpr = self.equality()
+        leftExpr = self._or()
         if self.match('='):
             value = self.assignment()
             if isinstance(leftExpr,Literal) and leftExpr.type == 'IDENTIFIER':
@@ -581,6 +602,15 @@ class Evaluator:
         for stmt in stmts:
             self.executeStmt(stmt)
 
+    def executeLogicalExpr(self,node: LogicOperators):
+        left = self.evaluateNode(node.leftExpr)
+        if (node.operator.lexeme == 'or'):
+            if self.isTruthy(left):
+                return left
+        else:
+            if not self.isTruthy(left):
+                return left
+        return self.evaluateNode(node.rightExpr)
             
     def evaluateNode(self,node: Expr):
         if isinstance(node,Literal):
@@ -697,6 +727,8 @@ class Evaluator:
             value = self.evaluateNode(node.value)
             self.env.assign(str(node.name), value)
             return value  # Return the already evaluated value
+        if isinstance(node,LogicOperators):
+            self.executeLogicalExpr(node)
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
