@@ -563,6 +563,7 @@ class Evaluator:
         self.env = env
 
     def isTruthy(self,obj):
+        print('got the following object to evaluate:- ',obj,file=sys.stderr)
         if obj is None:
             return False
         if isinstance(obj,bool):
@@ -604,7 +605,6 @@ class Evaluator:
 
     def executeLogicalExpr(self,node: LogicOperators):
         left = self.evaluateNode(node.leftExpr)
-        print('the operator is :- ',node.operator.lexeme,file=sys.stderr)
         if (node.operator.lexeme == 'or'):
             if self.isTruthy(left):
                 return left
