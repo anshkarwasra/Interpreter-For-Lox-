@@ -604,6 +604,7 @@ class Evaluator:
 
     def executeLogicalExpr(self,node: LogicOperators):
         left = self.evaluateNode(node.leftExpr)
+        print('the operator is :- ',node.operator.lexeme,file=sys.stderr)
         if (node.operator.lexeme == 'or'):
             if self.isTruthy(left):
                 return left
