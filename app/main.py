@@ -478,8 +478,42 @@ class Parser():
             return self.ifStmt()
         if self.match('while'):
             return self.whileStmt()
+        if self.match('for'):
+            return self.forStmt()
         return self.expressionStatement()
     
+    def forStmt(self):
+        self.consume('(','expected ( after for.')
+        initializer=  None
+        if self.match(';'):
+            initializer = None
+        elif self.match('var'):
+            initializer = self.varStatement()
+        else:
+            initializer = self.expressionStatement()
+
+        condition = None
+        if not self.check(';'):
+            condition = self.expression()
+        self.consume(';','expected ; after loop condition.')
+        increment = None
+        if not self.check(')'):
+            increment = self.expression()
+        self.consume(')','expected ) after for clause.')
+        body = self.statement()
+
+        if increment != None:
+            body = Block(
+                [body,ExprStmt(increment)]
+            )
+        if condition == None:
+            condition = Literal(True)
+        body = WhileStmt(condition,body)
+        if initializer != None:
+            body = Block([initializer,body])
+        return body
+
+
     def whileStmt(self):
         self.consume('(','expected ( after while.')
         expr = self.expression()
