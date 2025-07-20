@@ -308,6 +308,11 @@ class LogicOperators(Expr):
         self.leftExpr = leftExpr
         self.rightExpr = rightExpr
 
+class WhileStmt:
+    def __init__(self,expr,stmt):
+        self.condition = expr
+        self.stmt = stmt
+
 class Parser():
     def __init__(self,tokenList,tokenErrs=None):
         self.tokens = tokenList
@@ -471,7 +476,16 @@ class Parser():
             return self.block()
         if self.match('if'):
             return self.ifStmt()
+        if self.match('while'):
+            return self.whileStmt()
         return self.expressionStatement()
+    
+    def whileStmt(self):
+        self.consume('(','expected ( after while.')
+        expr = self.expression()
+        self.consume(')','expected ) after condition')
+        stmt = self.statement()
+        return WhileStmt(expr,stmt)
     
     def ifStmt(self):
         self.consume('(',"expected ( after if keyword.")
@@ -581,6 +595,10 @@ class Evaluator:
             self.executeStmt(stmt.ifBranch)
         elif (stmt.elseBranch != None):
             self.executeStmt(stmt.elseBranch)
+        return None
+    def executeWhileLoop(self,stmt: WhileStmt):
+        while self.isTruthy(self.evaluateNode(stmt.condition)):
+            self.executeStmt(stmt.stmt)
         return None
         
     def executeStmt(self,stmt):
