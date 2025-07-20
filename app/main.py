@@ -394,7 +394,6 @@ class Parser():
         current_token = self.peek()
         self.errList.append(f"[line {current_token.line}] Error at '{current_token.lexeme}': Expect expression.")
         self.parserErr = True
-        # self.advance()
         return None
     
 
