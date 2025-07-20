@@ -614,6 +614,8 @@ class Evaluator:
             self.executeBlock(stmt)
         elif isinstance(stmt,IfStmt):
             self.executeIfStmt(stmt)
+        elif isinstance(stmt,WhileStmt):
+            self.executeWhileLoop(stmt)
 
     def execute(self, stmts):
         
