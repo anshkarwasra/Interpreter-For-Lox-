@@ -856,7 +856,7 @@ def main():
 
     match command:
         case "parse":
-            # Instead of calling parseTokens() twice, call it once:
+          
             result = interpreter.parseTokens(parseTokenOnly=True)
             parsedExp = result['parsedTokens']
             errorsInScan = result['errors']
