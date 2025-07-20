@@ -507,7 +507,7 @@ class Parser():
                 [body,ExprStmt(increment)]
             )
         if condition == None:
-            condition = Literal(True)
+            condition = Literal(True,'TRUE')
         body = WhileStmt(condition,body)
         if initializer != None:
             body = Block([initializer,body])
