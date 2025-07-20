@@ -511,6 +511,7 @@ class Parser():
         body = WhileStmt(condition,body)
         if initializer != None:
             body = Block([initializer,body])
+        print('got at the end of for loop yay!',file=sys.stderr)
         return body
 
 
