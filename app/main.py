@@ -495,8 +495,6 @@ class Parser():
         condition = None
         if not self.check(';'):
             condition = self.expression()
-            if self.parserErr:
-                return None
         self.consume(';','expected ; after loop condition.')
         increment = None
         if not self.check(')'):
