@@ -481,6 +481,9 @@ class Parser():
         if self.match('for'):
             return self.forStmt()
         return self.expressionStatement()
+    def synchronize(self, stop_lexemes):
+        while not self.isAtEnd() and self.peek().lexeme not in stop_lexemes:
+            self.advance()
     
     def forStmt(self):
         self.consume('(','expected ( after for.')
@@ -495,6 +498,8 @@ class Parser():
         condition = None
         if not self.check(';'):
             condition = self.expression()
+            if self.parserErr:
+                self.synchronize([';',')'])
         self.consume(';','expected ; after loop condition.')
         increment = None
         if not self.check(')'):
