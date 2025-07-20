@@ -582,7 +582,7 @@ class Parser():
             stmts = []
             while not self.isAtEnd():
                 stmts.append(self.declaration())
-                print('the current stmts are:-',stmts,file=sys.stderr)
+                
             print('done making all the statements',file=sys.stderr)
             return stmts
         return self.expression()
