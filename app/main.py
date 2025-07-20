@@ -823,7 +823,7 @@ class Interpreter:
         parsed_result = self.parseTokens()
         stmt = parsed_result['parsedTokens']
         errors = parsed_result['errors']
-        
+        print('parsing complete',file=sys.stderr)
         if errors:
             print('got some error :- ',file=sys.stderr)
             for err in errors:
