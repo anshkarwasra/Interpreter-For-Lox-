@@ -495,6 +495,8 @@ class Parser():
         condition = None
         if not self.check(';'):
             condition = self.expression()
+            if self.parserErr:
+                return None
         self.consume(';','expected ; after loop condition.')
         increment = None
         if not self.check(')'):
@@ -825,6 +827,7 @@ class Interpreter:
         errors = parsed_result['errors']
         
         if errors:
+            print('got some error :- ',file=sys.stderr)
             for err in errors:
                 print(err, file=sys.stderr)
             sys.exit(65)
