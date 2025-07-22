@@ -209,6 +209,9 @@ class Scanner():
                 self.error_logs.append(f"[line {self.current_line}] Error: Unexpected character: {lexeme}")
 
 
+class ParserError(Exception):
+    pass
+
 
 # implementing AST for Parsing 
 class Expr: # base super class for all Expressions
@@ -318,7 +321,6 @@ class Parser():
         self.tokens = tokenList
         self.currentIndex = 0
         self.errList = []
-        self.parserErr = False 
         self.tokenErrs = tokenErrs
         print([t.lexeme for t in tokenList],file=sys.stderr)
     
@@ -366,13 +368,11 @@ class Parser():
             return self.advance()
         current_token = self.peek()
         self.errList.append(f"{message} Got {current_token.lexeme}")
-        self.parserErr = True
-        return None
+        raise ParserError()
 
     
     def primary(self):
-        if self.parserErr:
-            return None
+        
             
         if self.match('nil'):
             return Literal(None,'NIL')
@@ -394,8 +394,7 @@ class Parser():
         
         current_token = self.peek()
         self.errList.append(f"[line {current_token.line}] Error at '{current_token.lexeme}': Expect expression.")
-        self.parserErr = True
-        return None
+        raise ParserError()
     
 
     
@@ -482,8 +481,16 @@ class Parser():
         if self.match('for'):
             return self.forStmt()
         return self.expressionStatement()
-    def synchronize(self, stop_lexemes):
-        while not self.isAtEnd() and self.peek().lexeme not in stop_lexemes:
+    def synchronize(self):
+        self.advance()
+        while not self.isAtEnd():
+            if self.previous().token_type == "SEMICOLON":
+                return
+            start_keywords = [
+                'CLASS','FUN','VAR','FOR','IF','WHILE','PRINT','RETURN'
+            ]
+            if self.peek().token_type in start_keywords:
+                return
             self.advance()
     
     def forStmt(self):
@@ -499,8 +506,6 @@ class Parser():
         condition = None
         if not self.check(';'):
             condition = self.expression()
-            if self.parserErr:
-                self.synchronize([';',')'])
         self.consume(';','expected ; after loop condition.')
         increment = None
         if not self.check(')'):
@@ -550,9 +555,13 @@ class Parser():
         return VarStmt(expr,identifier)
     
     def declaration(self):
-        if self.match("var"):
-            return self.varStatement()
-        return self.statement()
+        try:
+            if self.match("var"):
+                return self.varStatement()
+            return self.statement()
+        except ParserError:
+            self.synchronize()
+            return None
     
     def block(self):
         stmts = []
@@ -582,7 +591,9 @@ class Parser():
         if not parseTokenOnly:
             stmts = []
             while not self.isAtEnd():
-                stmts.append(self.declaration())
+                stmt = self.declaration()
+                if stmt is not None:
+                    stmts.append(stmt)
                 
             print('done making all the statements',file=sys.stderr)
             return stmts
