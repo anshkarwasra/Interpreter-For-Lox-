@@ -546,7 +546,6 @@ class Parser():
 
     
     def varStatement(self):
-        # print('inside the varStmt',file=sys.stderr)
         identifier = self.consume("IDENTIFIER","expected a variable name").lexeme 
         expr = None 
         if self.match('='):
