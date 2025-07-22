@@ -320,6 +320,7 @@ class Parser():
         self.errList = []
         self.parserErr = False 
         self.tokenErrs = tokenErrs
+        print([t.lexeme for t in tokenList])
     
     def peek(self):
         return self.tokens[self.currentIndex]
