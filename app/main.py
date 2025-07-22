@@ -557,7 +557,7 @@ class Parser():
         stmts = []
         while not self.check('RIGHT_BRACE') and not self.isAtEnd():
             stmts.append(self.declaration())
-        self.previous()
+        # self.previous()
         self.consume('}',"Expected } after block.")
         return Block(stmts)
 
