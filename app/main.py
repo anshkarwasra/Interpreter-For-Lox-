@@ -826,7 +826,7 @@ class Interpreter:
         return self.Evaluator.get_output(self.parseTokens(parseTokenOnly=True)['parsedTokens'])
     
     def run(self):
-        """Run the interpreter"""
+
         parsed_result = self.parseTokens()
         stmt = parsed_result['parsedTokens']
         errors = parsed_result['errors']
