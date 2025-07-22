@@ -596,7 +596,12 @@ class Parser():
                 
             print('done making all the statements',file=sys.stderr)
             return stmts
-        return self.expression()
+        try:
+            return self.expression()
+        except ParserError:
+            for err in self.errList:
+                print(err, file=sys.stderr)
+            sys.exit(65)
         
     
 
