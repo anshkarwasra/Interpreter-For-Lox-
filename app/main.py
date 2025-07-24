@@ -740,7 +740,9 @@ class Evaluator:
         elif isinstance(stmt,WhileStmt):
             self.executeWhileLoop(stmt)
         elif isinstance(stmt,Call):
-            return self.executeCall(stmt)
+            self.executeCall(stmt)
+        else:
+            return self.evaluateNode(stmt)
             
 
     def execute(self, stmts):
