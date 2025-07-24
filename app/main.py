@@ -1,5 +1,5 @@
 import sys
-
+from abc import ABC,abstractmethod
 import re
 _NUMERIC = re.compile(r'^-?\d+(\.\d+)?$')
 
@@ -316,6 +316,32 @@ class WhileStmt:
         self.condition = expr
         self.stmt = stmt
 
+class Call(Expr):
+    def __init__(self,callee,paren,arguments):
+        self.callee = callee
+        self.paren = paren
+        self.arguments = arguments
+
+class LoxCallable(ABC):
+    @abstractmethod
+    def arity(self):
+        """Return the number of arguments this callable expects"""
+        pass
+    
+    @abstractmethod
+    def call(self, interpreter, arguments):
+        """Execute the callable with given arguments"""
+        pass
+
+class Clock(LoxCallable):
+    def arity(self):
+        return 0
+    def call(self, interpreter, arguments):
+        import time
+        return time.time()
+    def __str__(self):
+        return "<native fn>"
+
 class Parser():
     def __init__(self,tokenList,tokenErrs=None):
         self.tokens = tokenList
@@ -396,14 +422,37 @@ class Parser():
         self.errList.append(f"[line {current_token.line}] Error at '{current_token.lexeme}': Expect expression.")
         raise ParserError()
     
-
+    def finishCall(self,callee: Expr):
+        arguments = []
+        if not self.check('RIGHT_PAREN'):
+            while True:
+                if (len(arguments)) >= 255:
+                    self.errList.append(f"Can't have more than 255 arguments.")
+                    raise ParserError()
+                arguments.append(self.expression())
+                if not self.match('COMMA'):
+                    break
+        
+        paren = self.consume('RIGHT_PAREN',"Expect ')' after arguments.")
+        return Call(callee,paren,arguments)
+    
+        
+    
+    def call(self):
+        expr = self.primary()
+        while True:
+            if self.match('LEFT_PAREN'):
+                expr = self.finishCall(expr) 
+            else:
+                break
+        return expr
     
     def unary(self):
         if self.match('!','-'):
             operator = self.previous().lexeme
             right = self.unary()
             return Unary(operator,right)
-        return self.primary()
+        return self.call()
     
     def term(self):
         expr = self.factor()
@@ -633,6 +682,8 @@ def format_number(n: float) -> str:
 class Evaluator:
     def __init__(self,env: Enviorment):
         self.env = env
+        self.globals = env
+        self.globals.define("clock",Clock())
 
     def isTruthy(self,obj):
         if obj is None:
@@ -658,6 +709,19 @@ class Evaluator:
         while self.isTruthy(self.evaluateNode(stmt.condition)):
             self.executeStmt(stmt.stmt)
         return None
+    
+    def executeCall(self,stmt: Call):
+        callee = self.evaluateNode(stmt.callee)
+        arguments = [self.evaluateNode(arg) for arg in stmt.arguments]
+        if not isinstance(callee,LoxCallable):
+            raise NameError("can only call functions and classes")
+        
+        func = callee
+        if (len(arguments) != func.arity()):
+            raise RuntimeError(f"Expected {func.arity()} arguments but got {len(arguments)}")
+        return func.call(self,arguments)
+
+        
         
     def executeStmt(self,stmt):
         if isinstance(stmt, PrintStmt):
@@ -674,11 +738,17 @@ class Evaluator:
             self.executeIfStmt(stmt)
         elif isinstance(stmt,WhileStmt):
             self.executeWhileLoop(stmt)
+        elif isinstance(stmt,Call):
+            self.executeCall(stmt)
 
     def execute(self, stmts):
         
         for stmt in stmts:
-            self.executeStmt(stmt)
+            try:
+                self.executeStmt(stmt)
+            except RuntimeError as e:
+                print(e)
+                sys.exit(70)
 
     def executeLogicalExpr(self,node: LogicOperators):
         left = self.evaluateNode(node.leftExpr)
