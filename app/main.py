@@ -727,7 +727,6 @@ class Evaluator:
         if isinstance(stmt, PrintStmt):
             value = self.evaluateNode(stmt.expr)
             print(normalize_output(value))
-            return value
         elif isinstance(stmt, ExprStmt):
             self.evaluateNode(stmt.expr)
         elif isinstance(stmt,VarStmt):
@@ -741,9 +740,6 @@ class Evaluator:
             self.executeWhileLoop(stmt)
         elif isinstance(stmt,Call):
             self.executeCall(stmt)
-        else:
-            return self.evaluateNode(stmt)
-            
 
     def execute(self, stmts):
         
@@ -793,10 +789,10 @@ class Evaluator:
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
-            print('the node right is :- ',node.right,file=sys.stderr)
-            left = self.executeStmt(node.left)
-            right = self.executeStmt(node.right)
-            print('the left and right are :-',left,right,file=sys.stderr)
+            print('thats a binary!',file=sys.stderr)
+            left = self.evaluateNode(node.left)
+            right = self.evaluateNode(node.right)
+            print('the left and right are :- ',left,right,file=sys.stderr)
             match node.operator:
                 case '+':
                     try:
