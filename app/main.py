@@ -871,6 +871,7 @@ class Evaluator:
                     return left == right
                 case '!=':
                     return left != right
+                
         if isinstance(node,Asgin):
             # Evaluate the value once and store it
             value = self.evaluateNode(node.value)
@@ -880,6 +881,8 @@ class Evaluator:
             out = self.executeLogicalExpr(node)
             print('got the following output :- ',out,file=sys.stderr)
             return out
+        if isinstance(node,Call):
+            return self.executeCall(node)
 
                     
     def get_output(self,node: Expr):
