@@ -794,6 +794,7 @@ class Evaluator:
             print('thats a binary!',file=sys.stderr)
             left = self.executeStmt(node.left)
             right = self.executeStmt(node.right)
+            print('the left and right are :-',left,right,file=sys.stderr)
             match node.operator:
                 case '+':
                     try:
