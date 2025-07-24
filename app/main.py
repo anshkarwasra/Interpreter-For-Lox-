@@ -790,9 +790,9 @@ class Evaluator:
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
             print('thats a binary!',file=sys.stderr)
+            print('the left and right are :- ',left,right,file=sys.stderr)
             left = self.evaluateNode(node.left)
             right = self.evaluateNode(node.right)
-            print('the left and right are :- ',left,right,file=sys.stderr)
             match node.operator:
                 case '+':
                     try:
@@ -880,6 +880,7 @@ class Evaluator:
             out = self.executeLogicalExpr(node)
             print('got the following output :- ',out,file=sys.stderr)
             return out
+
                     
     def get_output(self,node: Expr):
         evalExpr = self.evaluateNode(node)
