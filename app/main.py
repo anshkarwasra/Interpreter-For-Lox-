@@ -791,7 +791,7 @@ class Evaluator:
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
-            print('thats a binary!',file=sys.stderr)
+            print('the node right is :- ',node.right,file=sys.stderr)
             left = self.executeStmt(node.left)
             right = self.executeStmt(node.right)
             print('the left and right are :-',left,right,file=sys.stderr)
