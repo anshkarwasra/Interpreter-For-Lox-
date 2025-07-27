@@ -357,7 +357,7 @@ class LoxFunction(LoxCallable):
         env = Enviorment(interpreter.globals)
         for i in range(len(self.declaration.params)):
             env.define(self.declaration.params[i].lexeme,arguments[i])
-        interpreter.execute(self.declaration.body,env)
+        interpreter.executeStmt(self.declaration.body,env)
         return None
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
