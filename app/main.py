@@ -740,7 +740,7 @@ class Evaluator:
         stmts=  block.declarations
         prevEnv = self.env
         self.env = Enviorment(parent=prevEnv)
-        self.execute(stmts)
+        self.execute(stmts,self.env)
         self.env = prevEnv
 
     def executeIfStmt(self,stmt: IfStmt):
