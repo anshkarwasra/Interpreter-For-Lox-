@@ -771,7 +771,8 @@ class Evaluator:
         return None
 
     
-    def executeStmt(self,stmt):
+    def executeStmt(self,stmt,env: Enviorment):
+        self.env = env
         if isinstance(stmt, PrintStmt):
             value = self.evaluateNode(stmt.expr)
             print(normalize_output(value))
@@ -792,10 +793,9 @@ class Evaluator:
             self.executeDeclaration(stmt)
 
     def execute(self, stmts,env: Enviorment):
-        self.env = env
         for stmt in stmts:
             try:
-                self.executeStmt(stmt)
+                self.executeStmt(stmt,env)
             except RuntimeError as e:
                 print(e)
                 sys.exit(70)
