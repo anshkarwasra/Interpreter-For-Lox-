@@ -771,8 +771,10 @@ class Evaluator:
         return None
 
     
-    def executeStmt(self,stmt,env: Enviorment):
-        self.env = env
+    def executeStmt(self,stmt,env: Enviorment = None):
+        if env:
+            self.env = env
+        self.env = self.globals
         if isinstance(stmt, PrintStmt):
             value = self.evaluateNode(stmt.expr)
             print(normalize_output(value))
