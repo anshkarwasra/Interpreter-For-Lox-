@@ -724,7 +724,8 @@ def format_number(n: float) -> str:
     return s
 
 class Evaluator:
-    def __init__(self):
+    def __init__(self,env: Enviorment):
+        self.globals = env
         self.env = None
         
 
@@ -948,7 +949,7 @@ class Interpreter:
         self.Tokenizer = Scanner(inputProgram)
         self.globals = Enviorment()
         self.globals.define("clock",Clock())
-        self.Evaluator = Evaluator()
+        self.Evaluator = Evaluator(self.globals)
         self.stateMents = None
         self.inp = inputProgram
         self.scannerResult = self.tokanize()
