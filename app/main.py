@@ -341,6 +341,29 @@ class Clock(LoxCallable):
         return time.time()
     def __str__(self):
         return "<native fn>"
+    
+class Function:
+    def __init__(self,name,params,body):
+        self.name = name
+        self.params = params
+        self.body = body
+
+class LoxFunction(LoxCallable):
+    def __init__(self,declatration: Function):
+        self.declaration = declatration
+    def arity(self):
+        return len(self.declaration.params)
+    def call(self, interpreter, arguments):
+        env = Enviorment(interpreter.globals)
+        for i in range(len(self.declaration.params)):
+            env.define(self.declaration.params[i].lexeme,arguments[i])
+        interpreter.Evaluator.execute(self.declaration.body,env)
+        return None
+    def __str__(self):
+        return f"<fn {self.declaration.name.lexeme}>"
+    
+       
+    
 
 class Parser():
     def __init__(self,tokenList,tokenErrs=None):
@@ -602,8 +625,29 @@ class Parser():
         self.consume(';','expected ; after variable declaration')
         return VarStmt(expr,identifier)
     
+    def function(self,kind):
+        name = self.consume("IDENTIFIER",f"Except {kind} name.")
+        self.consume('(',f"Except '(' after {kind} name.")
+        params = []
+        if not self.check(')'):
+            while True:
+                if len(params) >= 255:
+                    self.errList.append("Can't have more then 255 parameters.")
+                    raise ParserError()
+                params.append(
+                    self.consume("IDENTIFIER","Except parameter name.")
+                )
+                if not self.match('COMMA'):
+                    break
+        self.consume(')',"Except ')' after parameters.")
+        self.consume('LEFT_BRACE',"Except '{' before"+kind+" body.")
+        body = self.block()
+        return Function(name,params,body)
+    
     def declaration(self):
         try:
+            if self.match("fun"):
+                return self.function("function")
             if self.match("var"):
                 return self.varStatement()
             return self.statement()
@@ -680,10 +724,9 @@ def format_number(n: float) -> str:
     return s
 
 class Evaluator:
-    def __init__(self,env: Enviorment):
-        self.env = env
-        self.globals = env
-        self.globals.define("clock",Clock())
+    def __init__(self):
+        self.env = None
+        
 
     def isTruthy(self,obj):
         if obj is None:
@@ -721,8 +764,12 @@ class Evaluator:
             raise RuntimeError(f"Expected {func.arity()} arguments but got {len(arguments)}")
         return func.call(self,arguments)
 
-        
-        
+    def executeDeclaration(self,stmt: Function):
+        loxCallableFunc = LoxFunction(stmt)
+        self.env.define(stmt.name.lexeme,loxCallableFunc)
+        return None
+
+    
     def executeStmt(self,stmt):
         if isinstance(stmt, PrintStmt):
             value = self.evaluateNode(stmt.expr)
@@ -740,9 +787,11 @@ class Evaluator:
             self.executeWhileLoop(stmt)
         elif isinstance(stmt,Call):
             self.executeCall(stmt)
+        elif isinstance(stmt,Function):
+            self.executeDeclaration(stmt)
 
-    def execute(self, stmts):
-        
+    def execute(self, stmts,env: Enviorment):
+        self.env = env
         for stmt in stmts:
             try:
                 self.executeStmt(stmt)
@@ -760,7 +809,9 @@ class Evaluator:
                 return left
         return self.evaluateNode(node.rightExpr)
             
-    def evaluateNode(self,node: Expr):
+    def evaluateNode(self,node: Expr,env: Enviorment = None):
+        if env:
+            self.env = env
         if isinstance(node,Literal):
             if node.type == 'NUMBER':
                 return float(node.value)
@@ -885,8 +936,8 @@ class Evaluator:
             return self.executeCall(node)
 
                     
-    def get_output(self,node: Expr):
-        evalExpr = self.evaluateNode(node)
+    def get_output(self,node: Expr,env: Enviorment):
+        evalExpr = self.evaluateNode(node,env)
         return normalize_output(evalExpr)
 
 
@@ -895,8 +946,9 @@ class Interpreter:
     def __init__(self,inputProgram):
 
         self.Tokenizer = Scanner(inputProgram)
-        self.env = Enviorment()
-        self.Evaluator = Evaluator(self.env)
+        self.globals = Enviorment()
+        self.globals.define("clock",Clock())
+        self.Evaluator = Evaluator()
         self.stateMents = None
         self.inp = inputProgram
         self.scannerResult = self.tokanize()
@@ -914,7 +966,7 @@ class Interpreter:
         }
         
     def EvaluateParsedTokens(self):
-        return self.Evaluator.get_output(self.parseTokens(parseTokenOnly=True)['parsedTokens'])
+        return self.Evaluator.get_output(self.parseTokens(parseTokenOnly=True)['parsedTokens'],self.globals)
     
     def run(self):
 
@@ -929,7 +981,7 @@ class Interpreter:
             sys.exit(65)
         
         if stmt:
-            self.Evaluator.execute(stmt)
+            self.Evaluator.execute(stmt,self.globals)
 
 
 def main():
