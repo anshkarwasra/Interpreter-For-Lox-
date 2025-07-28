@@ -723,11 +723,22 @@ def format_number(n: float) -> str:
         s = s.rstrip(".")
     return s
 
-class Evaluator:
-    def __init__(self,env: Enviorment):
-        self.globals = env
-        self.env = None
+class Interpreter:
+    def __init__(self,inputProgram):
+        self.tokenizer = Scanner(inputProgram)
+        self.globals = Enviorment()
+        self.env  = None
+        # defining in-built functions 
+        self.globals.define("clock",Clock())
+        self.tokens,self.errorsInScanning = self.tokenize()
+        self.parser = Parser(self.tokens)
         
+    def tokenize(self):
+        scannerResult = self.tokenizer.scan_tokens()
+        return scannerResult['tokens'] , scannerResult['errors']
+    
+    def parseTokens(self,parseTokenOnly=False):
+        return self.parser.parse(parseTokenOnly=parseTokenOnly),self.parser.errors()
 
     def isTruthy(self,obj):
         if obj is None:
@@ -739,8 +750,8 @@ class Evaluator:
     def executeBlock(self,block: Block):
         stmts=  block.declarations
         prevEnv = self.env
-        self.env = Enviorment(parent=prevEnv)
-        self.execute(stmts,self.env)
+        newEnv = Enviorment(parent=prevEnv)
+        self.execute(stmts,newEnv)
         self.env = prevEnv
 
     def executeIfStmt(self,stmt: IfStmt):
@@ -942,49 +953,22 @@ class Evaluator:
     def get_output(self,node: Expr,env: Enviorment):
         evalExpr = self.evaluateNode(node,env)
         return normalize_output(evalExpr)
-
-
-
-class Interpreter:
-    def __init__(self,inputProgram):
-
-        self.Tokenizer = Scanner(inputProgram)
-        self.globals = Enviorment()
-        self.globals.define("clock",Clock())
-        self.Evaluator = Evaluator(self.globals)
-        self.stateMents = None
-        self.inp = inputProgram
-        self.scannerResult = self.tokanize()
-        self.tokens = self.scannerResult['tokens']
-        self.errorsInScanning = self.scannerResult['errors']
-        self.Parser = Parser(self.tokens)
     
-    def tokanize(self):
-        return self.Tokenizer.scan_tokens()
-    
-    def parseTokens(self,parseTokenOnly=False):
-        return {
-            'parsedTokens' : self.Parser.parse(parseTokenOnly=parseTokenOnly),
-            'errors': self.Parser.errors()
-        }
-        
-    def EvaluateParsedTokens(self):
-        return self.Evaluator.get_output(self.parseTokens(parseTokenOnly=True)['parsedTokens'],self.globals)
-    
-    def run(self):
+    def run(self,shell=False):
+        if shell:
+            return self.get_output(self.parseTokens(parseTokenOnly=True)[0],self.globals)
+        else:    
+            parsedResult,erros = self.parseTokens()
+            if erros:
+                for err in erros:
+                    print(err,file=sys.stderr)
+                sys.exit(65)
+            if parsedResult:
+                self.execute(parsedResult)
 
-        parsed_result = self.parseTokens()
-        stmt = parsed_result['parsedTokens']
-        errors = parsed_result['errors']
-        print('parsing complete',file=sys.stderr)
-        if errors:
-            print('got some error :- ',file=sys.stderr)
-            for err in errors:
-                print(err, file=sys.stderr)
-            sys.exit(65)
-        
-        if stmt:
-            self.Evaluator.execute(stmt,self.globals)
+
+
+
 
 
 def main():
@@ -1008,10 +992,7 @@ def main():
     match command:
         case "parse":
           
-            result = interpreter.parseTokens(parseTokenOnly=True)
-            parsedExp = result['parsedTokens']
-            errorsInScan = result['errors']
-
+            parsedExp,errorsInScan = interpreter.parseTokens(parseTokenOnly=True)
             if parsedExp and not errorsInScan:
                 print(ast_to_string(parsedExp))
                 sys.exit(0)
@@ -1033,7 +1014,7 @@ def main():
             interpreter.run()
             sys.exit(0)
         case "evaluate":
-            print(interpreter.EvaluateParsedTokens())
+            print(interpreter.run(shell=True))
             sys.exit(0)
 
 
