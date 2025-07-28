@@ -1,19 +1,11 @@
-var a = "global a";
-var b = "global b";
-var c = "global c";
-{
-  var a = "outer a";
-  var b = "outer b";
-  {
-    var a = "inner a";
-    print a;
-    print b;
-    print c;
-  }
-  print a;
-  print b;
-  print c;
+fun cumulative_sum() {
+    var start_time = clock();
+    while (clock() - start_time <= 10){
+        if (clock() - start_time == 10){
+            print "times up!";
+        }
+        print (clock() - start_time);
+    }
 }
-print a;
-print b;
-print c;
+
+cumulative_sum();

@@ -371,7 +371,7 @@ class Parser():
         self.currentIndex = 0
         self.errList = []
         self.tokenErrs = tokenErrs
-        print([t.lexeme for t in tokenList],file=sys.stderr)
+        # print([t.lexeme for t in tokenList],file=sys.stderr)
     
     def peek(self):
         return self.tokens[self.currentIndex]
@@ -594,7 +594,7 @@ class Parser():
         body = WhileStmt(condition,body)
         if initializer != None:
             body = Block([initializer,body])
-        print('got at the end of for loop yay!',file=sys.stderr)
+        # print('got at the end of for loop yay!',file=sys.stderr)
         return body
 
 
@@ -687,7 +687,7 @@ class Parser():
                 if stmt is not None:
                     stmts.append(stmt)
                 
-            print('done making all the statements',file=sys.stderr)
+            # print('done making all the statements',file=sys.stderr)
             return stmts
         try:
             return self.expression()
@@ -854,8 +854,8 @@ class Interpreter:
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
-            print('thats a binary!',file=sys.stderr)
-            print('the left and right are :- ',node.left,node.right,file=sys.stderr)
+            # print('thats a binary!',file=sys.stderr)
+            # print('the left and right are :- ',node.left,node.right,file=sys.stderr)
             left = self.evaluateNode(node.left)
             right = self.evaluateNode(node.right)
             match node.operator:
@@ -906,7 +906,6 @@ class Interpreter:
                         sys.exit(70)
                 case '<':
                     try:
-                        print('yo',file=sys.stderr)
                         if isinstance(left,bool) or isinstance(right,bool):
                             print('operands must be numbers',file=sys.stderr)
                             sys.exit(70)
@@ -944,7 +943,7 @@ class Interpreter:
             return value 
         if isinstance(node,LogicOperators):
             out = self.executeLogicalExpr(node)
-            print('got the following output :- ',out,file=sys.stderr)
+            # print('got the following output :- ',out,file=sys.stderr)
             return out
         if isinstance(node,Call):
             return self.executeCall(node)
