@@ -805,7 +805,7 @@ class Interpreter:
         elif isinstance(stmt,Function):
             self.executeDeclaration(stmt)
 
-    def execute(self, stmts,env: Enviorment):
+    def execute(self, stmts,env: Enviorment = None):
         for stmt in stmts:
             try:
                 self.executeStmt(stmt,env)
