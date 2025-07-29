@@ -43,10 +43,13 @@ class Stack:
 
 
 def handleTrailingZeros(lexeme):
-    stripedLexeme = lexeme.rstrip('0')
-    if len(stripedLexeme.split('.')[1]) > 0:
-        return stripedLexeme
-    return stripedLexeme + '0'       
+    if '.' not in lexeme:
+        return lexeme + ".0" # Already handled in add_token, but good for safety
+
+    parts = lexeme.split('.')
+    if len(parts[1].rstrip('0')) > 0:
+        return parts[0] + '.' + parts[1].rstrip('0')
+    return parts[0] + '.0'     
 
 class Token():
     def __init__(self, token_type, lexeme, literal, line):
@@ -354,10 +357,13 @@ class LoxFunction(LoxCallable):
     def arity(self):
         return len(self.declaration.params)
     def call(self, interpreter, arguments):
-        env = Enviorment(interpreter.globals)
+        env = Enviorment(interpreter.globals) 
+
         for i in range(len(self.declaration.params)):
-            env.define(self.declaration.params[i].lexeme,arguments[i])
-        interpreter.executeStmt(self.declaration.body,env)
+            env.define(self.declaration.params[i].lexeme, arguments[i])
+
+        interpreter.execute(self.declaration.body.declarations, env) 
+
         return None
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
@@ -782,10 +788,7 @@ class Interpreter:
         return None
 
     
-    def executeStmt(self,stmt,env: Enviorment = None):
-        if env:
-            self.env = env
-        self.env = self.globals
+    def executeStmt(self,stmt):
         if isinstance(stmt, PrintStmt):
             value = self.evaluateNode(stmt.expr)
             print(normalize_output(value))
@@ -805,13 +808,17 @@ class Interpreter:
         elif isinstance(stmt,Function):
             self.executeDeclaration(stmt)
 
-    def execute(self, stmts,env: Enviorment = None):
+    def execute(self, stmts,env: Enviorment):
+        prevEnv = self.env
         for stmt in stmts:
             try:
+                self.env = env
                 self.executeStmt(stmt,env)
             except RuntimeError as e:
                 print(e)
                 sys.exit(70)
+            finally:
+                self.env = env
 
     def executeLogicalExpr(self,node: LogicOperators):
         left = self.evaluateNode(node.leftExpr)
