@@ -722,7 +722,7 @@ def ast_to_string(node: Expr) -> str:
     raise RuntimeError(f"Unknown node Type: {type(node)}")
 
 def format_number(n: float) -> str:
-    s = f"{n}"          # e.g. "13.0", "12.1", "12.10"
+    s = f"{n}"         
     if "." in s:
         # strip off any trailing zeroes…
         s = s.rstrip("0")
