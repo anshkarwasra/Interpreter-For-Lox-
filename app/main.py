@@ -733,7 +733,7 @@ class Interpreter:
     def __init__(self,inputProgram):
         self.tokenizer = Scanner(inputProgram)
         self.globals = Enviorment()
-        self.env  = None
+        self.env  = self.globals
         # defining in-built functions 
         self.globals.define("clock",Clock())
         self.tokens,self.errorsInScanning = self.tokenize()
@@ -808,17 +808,17 @@ class Interpreter:
         elif isinstance(stmt,Function):
             self.executeDeclaration(stmt)
 
-    def execute(self, stmts,env: Enviorment):
+    def execute(self, stmts,env: Enviorment = None):
         prevEnv = self.env
         for stmt in stmts:
             try:
-                self.env = env
+                self.env = env if env else prevEnv
                 self.executeStmt(stmt,env)
             except RuntimeError as e:
                 print(e)
                 sys.exit(70)
             finally:
-                self.env = env
+                self.env = prevEnv
 
     def executeLogicalExpr(self,node: LogicOperators):
         left = self.evaluateNode(node.leftExpr)
