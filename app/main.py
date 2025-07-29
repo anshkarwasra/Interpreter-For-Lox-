@@ -861,7 +861,6 @@ class Interpreter:
                 case '!':
                     return not self.isTruthy(right)
         if isinstance(node,Binary): 
-            # print('thats a binary!',file=sys.stderr)
             left = self.evaluateNode(node.left)
             right = self.evaluateNode(node.right)
             match node.operator:
