@@ -813,7 +813,7 @@ class Interpreter:
         for stmt in stmts:
             try:
                 self.env = env if env else prevEnv
-                self.executeStmt(stmt,env)
+                self.executeStmt(stmt)
             except RuntimeError as e:
                 print(e)
                 sys.exit(70)
