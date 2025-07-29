@@ -937,7 +937,6 @@ class Interpreter:
                     return left != right
                 
         if isinstance(node,Asgin):
-            # Evaluate the value once and store it
             value = self.evaluateNode(node.value)
             self.env.assign(str(node.name), value)
             return value 
