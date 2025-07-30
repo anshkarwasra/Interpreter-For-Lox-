@@ -842,7 +842,7 @@ class Interpreter:
             try:
                 self.env = env if env else prevEnv
                 self.executeStmt(stmt)
-            except RuntimeError as e:
+            except Exception as e:
                 print(e)
                 sys.exit(70)
             finally:
