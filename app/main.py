@@ -215,6 +215,11 @@ class Scanner():
 class ParserError(Exception):
     pass
 
+class ReturnExcep(RuntimeError):
+    def __init__(self,value):
+        super().__init__()
+        self.value = value
+
 
 # implementing AST for Parsing 
 class Expr: # base super class for all Expressions
@@ -345,6 +350,11 @@ class Clock(LoxCallable):
     def __str__(self):
         return "<native fn>"
     
+class Return:
+    def __init__(self,keyword: Token,value: Expr):
+        self.keyword = keyword
+        self.value = value
+    
 class Function:
     def __init__(self,name,params,body):
         self.name = name
@@ -361,14 +371,16 @@ class LoxFunction(LoxCallable):
 
         for i in range(len(self.declaration.params)):
             env.define(self.declaration.params[i].lexeme, arguments[i])
-
-        interpreter.execute(self.declaration.body.declarations, env) 
-
+        try:
+            interpreter.execute(self.declaration.body.declarations, env) 
+        except ReturnExcep as val:
+            return val.value
         return None
     def __str__(self):
         return f"<fn {self.declaration.name.lexeme}>"
     
-       
+
+              
     
 
 class Parser():
@@ -558,6 +570,8 @@ class Parser():
             return self.whileStmt()
         if self.match('for'):
             return self.forStmt()
+        if self.match('return'):
+            return self.returnStmt()
         return self.expressionStatement()
     def synchronize(self):
         self.advance()
@@ -571,6 +585,14 @@ class Parser():
                 return
             self.advance()
     
+    def returnStmt(self):
+        keyword = self.previous()
+        value = None
+        if not self.check(';'):
+            value = self.expression()
+        self.consume(';',"Expect ';' after return value.")
+        return Return(keyword,value)
+
     def forStmt(self):
         self.consume('(','expected ( after for.')
         initializer=  None
@@ -753,6 +775,10 @@ class Interpreter:
             return obj
         return True
     
+    def executeReturn(self,stmt: Return):
+        value = self.evaluateNode(stmt.value) if stmt.value != None else None
+        raise ReturnExcep(value)
+
     def executeBlock(self,block: Block):
         stmts=  block.declarations
         prevEnv = self.env
@@ -807,6 +833,8 @@ class Interpreter:
             self.executeCall(stmt)
         elif isinstance(stmt,Function):
             self.executeDeclaration(stmt)
+        elif isinstance(stmt,Return):
+            self.executeReturn(stmt)
 
     def execute(self, stmts,env: Enviorment = None):
         prevEnv = self.env
