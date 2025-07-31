@@ -389,7 +389,6 @@ class Parser():
         self.currentIndex = 0
         self.errList = []
         self.tokenErrs = tokenErrs
-        # print([t.lexeme for t in tokenList],file=sys.stderr)
     
     def peek(self):
         return self.tokens[self.currentIndex]
