@@ -338,7 +338,6 @@ class LoxCallable(ABC):
     
     @abstractmethod
     def call(self, interpreter, arguments):
-        """Execute the callable with given arguments"""
         pass
 
 class Clock(LoxCallable):
