@@ -362,12 +362,13 @@ class Function:
         self.body = body
 
 class LoxFunction(LoxCallable):
-    def __init__(self,declatration: Function):
+    def __init__(self,declatration: Function,closure: Enviorment):
         self.declaration = declatration
+        self.closure = closure
     def arity(self):
         return len(self.declaration.params)
     def call(self, interpreter, arguments):
-        env = Enviorment(interpreter.globals) 
+        env = Enviorment(self.closure) 
 
         for i in range(len(self.declaration.params)):
             env.define(self.declaration.params[i].lexeme, arguments[i])
@@ -809,7 +810,7 @@ class Interpreter:
         return func.call(self,arguments)
 
     def executeDeclaration(self,stmt: Function):
-        loxCallableFunc = LoxFunction(stmt)
+        loxCallableFunc = LoxFunction(stmt,self.env)
         self.env.define(stmt.name.lexeme,loxCallableFunc)
         return None
 
