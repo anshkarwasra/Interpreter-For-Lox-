@@ -800,7 +800,7 @@ class Interpreter:
     def executeCall(self,stmt: Call):
         callee = self.evaluateNode(stmt.callee)
         arguments = [self.evaluateNode(arg) for arg in stmt.arguments]
-        print(isinstance(callee),file=sys.stderr)
+        print(isinstance(callee,LoxCallable),file=sys.stderr)
         if not isinstance(callee,LoxCallable):
             raise NameError("can only call functions and classes")
         
