@@ -800,7 +800,6 @@ class Interpreter:
     def executeCall(self,stmt: Call):
         callee = self.evaluateNode(stmt.callee)
         arguments = [self.evaluateNode(arg) for arg in stmt.arguments]
-        print(isinstance(callee,LoxCallable),file=sys.stderr)
         if not isinstance(callee,LoxCallable):
             raise NameError("can only call functions and classes")
         
@@ -843,9 +842,6 @@ class Interpreter:
             try:
                 self.env = env if env else prevEnv
                 self.executeStmt(stmt)
-            except Exception as e:
-                print(e)
-                sys.exit(70)
             finally:
                 self.env = prevEnv
 
@@ -995,7 +991,11 @@ class Interpreter:
                     print(err,file=sys.stderr)
                 sys.exit(65)
             if parsedResult:
-                self.execute(parsedResult)
+                try:
+                    self.execute(parsedResult)
+                except (RuntimeError,NameError) as e:
+                    print(e,file=sys.stderr)
+                    sys.exit(70)
 
 
 

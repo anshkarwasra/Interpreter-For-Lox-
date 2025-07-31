@@ -1,11 +1,7 @@
-fun cumulative_sum() {
-    var start_time = clock();
-    while (clock() - start_time <= 10){
-        if (clock() - start_time == 10){
-            print "times up!";
-        }
-        print (clock() - start_time);
-    }
+fun fib(n) {
+    if (n < 2) return n;
+    return fib(n - 2) + fib(n - 1);
 }
 
-cumulative_sum();
+var yoyo = fib(2);
+print yoyo;
