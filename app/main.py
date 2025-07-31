@@ -333,7 +333,7 @@ class Call(Expr):
 class LoxCallable(ABC):
     @abstractmethod
     def arity(self):
-        """Return the number of arguments this callable expects"""
+        
         pass
     
     @abstractmethod
