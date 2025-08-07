@@ -943,7 +943,10 @@ class Interpreter(Visitor):
                 return
             case "evaluate":
                 parsedExp = parser.parse(parseTokenOnly=True)
-                self.evaluateNode(parsedExp)
+                try:
+                    self.evaluateNode(parsedExp)
+                except Exception as e:
+                    print(e)
                 return 
             case "parse":
                 parsedExp = parser.parse(parseTokenOnly=True)
