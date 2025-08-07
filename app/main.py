@@ -885,7 +885,6 @@ class Resolver(Visitor):
         self.visit(expr.left)
         self.visit(expr.right)
     
-    # FIX: Corrected typo from visit_LogicOpertators to visit_logicoperators
     def visit_logicoperators(self, expr):
         self.visit(expr.leftExpr)
         self.visit(expr.rightExpr)
