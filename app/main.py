@@ -937,6 +937,10 @@ class Interpreter(Visitor):
             case "tokenize":
                 for token in tokens:
                     print(token)
+                if scan_errors:
+                    for err in scan_errors:
+                        print(err, file=sys.stderr)
+                    sys.exit(65)
                 return
             case "evaluate":
                 parsedExp = parser.parse(parseTokenOnly=True)
