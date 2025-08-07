@@ -911,7 +911,7 @@ class Interpreter(Visitor):
 
         self.globals.define("clock", Clock())
 
-    def interpret(self, source_code):
+    def interpret(self, source_code,flag):
         scanner = Scanner(source_code)
         # FIX: Call scan_tokens() only once for efficiency.
         scan_result = scanner.scan_tokens()
@@ -923,6 +923,14 @@ class Interpreter(Visitor):
             sys.exit(64)
 
         parser = Parser(tokens)
+        match flag:
+            case "tokenize":
+                for token in tokens:
+                    print(token)
+                return
+            case "evaluate":
+                parsedExp = parser.parse(parseTokenOnly=True)
+                print(parsedExp)
         statements = parser.parse()
         parse_errors = parser.errors()
 
@@ -1141,13 +1149,13 @@ def main():
     with open(filename) as file:
         file_contents = file.read()
 
-    if command not in ["run","tokenize","parse"]:
+    if command not in ["run","tokenize","evaluate"]:
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
 
 
     interpreter = Interpreter()
-    interpreter.interpret(list(file_contents))
+    interpreter.interpret(list(file_contents),command)
 
 
 if __name__ == "__main__":
