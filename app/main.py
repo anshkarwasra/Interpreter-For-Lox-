@@ -930,10 +930,7 @@ class Interpreter(Visitor):
         scan_result = scanner.scan_tokens()
         tokens, scan_errors = scan_result['tokens'], scan_result['errors']
 
-        if scan_errors:
-            for err in scan_errors:
-                print(err, file=sys.stderr)
-            sys.exit(65)
+        
 
         parser = Parser(tokens)
         match flag:
@@ -953,6 +950,11 @@ class Interpreter(Visitor):
             case "parse":
                 parsedExp = parser.parse(parseTokenOnly=True)
                 print(ast_to_string(parsedExp))
+        if scan_errors:
+            for err in scan_errors:
+                print(err, file=sys.stderr)
+            sys.exit(65)
+        
         statements = parser.parse()
         parse_errors = parser.errors()
 
