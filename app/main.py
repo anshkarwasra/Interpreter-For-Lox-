@@ -901,6 +901,19 @@ class Resolver(Visitor):
         for argument in expr.arguments:
             self.visit(argument)
 
+def ast_to_string(node: Expr) -> str:
+    if isinstance(node,Literal):
+        return normalize_output(node.value,roundOff=False)
+    if isinstance(node,Grouping):
+        return f"(group {ast_to_string(node.expression)})"
+    if isinstance(node,Unary):
+        return f"({node.operator} {ast_to_string(node.right)})"
+    if isinstance(node,Binary):
+        left = ast_to_string(node.left)
+        right = ast_to_string(node.right)
+        return f"({node.operator} {left} {right})"
+    raise RuntimeError(f"Unknown node Type: {type(node)}")
+
 
 class Interpreter(Visitor):
     def __init__(self):
@@ -930,8 +943,11 @@ class Interpreter(Visitor):
                 return
             case "evaluate":
                 parsedExp = parser.parse(parseTokenOnly=True)
-                print(parsedExp)
+                self.evaluateNode(parsedExp)
                 return 
+            case "parse":
+                parsedExp = parser.parse(parseTokenOnly=True)
+                print(ast_to_string(parsedExp))
         statements = parser.parse()
         parse_errors = parser.errors()
 
