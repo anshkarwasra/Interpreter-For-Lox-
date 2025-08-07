@@ -946,7 +946,8 @@ class Interpreter(Visitor):
                 try:
                     self.evaluateNode(parsedExp)
                 except Exception as e:
-                    print(e)
+                    print(e,file=sys.stderr)
+                    sys.exit(70)
                 return 
             case "parse":
                 parsedExp = parser.parse(parseTokenOnly=True)
