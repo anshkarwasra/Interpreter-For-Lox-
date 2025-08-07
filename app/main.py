@@ -931,6 +931,7 @@ class Interpreter(Visitor):
             case "evaluate":
                 parsedExp = parser.parse(parseTokenOnly=True)
                 print(parsedExp)
+                return 
         statements = parser.parse()
         parse_errors = parser.errors()
 
