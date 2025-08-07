@@ -933,7 +933,7 @@ class Interpreter(Visitor):
         if scan_errors:
             for err in scan_errors:
                 print(err, file=sys.stderr)
-            sys.exit(64)
+            sys.exit(65)
 
         parser = Parser(tokens)
         match flag:
