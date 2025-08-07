@@ -917,7 +917,6 @@ def ast_to_string(node: Expr) -> str:
 
 class Interpreter(Visitor):
     def __init__(self):
-        # FIX: Use corrected 'Environment' class name
         self.globals = Environment()
         self.environment = self.globals
         self.locals = {}
