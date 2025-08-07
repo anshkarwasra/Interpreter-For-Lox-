@@ -1,6 +1,7 @@
 import sys
 from abc import ABC,abstractmethod
 import re
+from enum import Enum,auto
 _NUMERIC = re.compile(r'^-?\d+(\.\d+)?$')
 
 
@@ -20,20 +21,18 @@ class Stack:
         else:
             return None
     
-    def seek(self):
+    def peek(self):
         if not self.is_empty():
             return self.array[-1]
         else:
             return None
+    def get(self,index):
+        return self.array[index]
 
     def is_empty(self):
         return len(self.array) == 0
     
-    def matchParen(self):
-        if len(self.array) >= 2 and (self.seek() == ')' and  self.array[-2] == '('):
-            self.array.pop()
-            return True
-        return False
+    
         
     
 
@@ -271,22 +270,36 @@ class Enviorment:
     
     def define(self,name,value):
         self.map[name] = value
-    def accessVar(self,name):
+
+    def ancestor(self,distance):
+        enviorment = self
+        for _ in range(distance):
+            enviorment = enviorment.parent
+        return enviorment
+
+    def accessVarAt(self,distance,name):
+        return self.ancestor(distance).map.get(name)
+        
+
+    def assignAt(self,distance,name_token,value):
+        self.ancestor(distance).map[name_token.lexeme] = value
+
+    def accessVar(self,name_token):
+        name = name_token.lexeme
         if name in self.map:
             return self.map[name]
         if self.parent:
-            return self.parent.accessVar(name)
-        raise NameError(f"name {name} is not defined")
-
-    def assign(self,name,value):
+            return self.parent.accessVar(name_token)
+        raise NameError(f"Undefined variable '{name}'.")
+    def assign(self,name_token,value):
+        name = name_token.lexeme
         if name in self.map:
             self.map[name] = value
             return
-        elif self.parent:
-            self.parent.assign(name,value)
+        if self.parent:
+            self.parent.aasign(name_token,value)
             return
-        else:
-            raise NameError(f"name {name} is not defined")
+        raise NameError(f"Undefined variable '{name}'.")
 
 
 def normalize_output(value,roundOff=True):
@@ -393,7 +406,8 @@ class Parser():
     def peek(self):
         return self.tokens[self.currentIndex]
     
-    def advance(self):
+    def advance(self):     
+
         if not self.isAtEnd():
             self.currentIndex += 1
         return self.previous()
@@ -750,22 +764,190 @@ def format_number(n: float) -> str:
         s = s.rstrip(".")
     return s
 
-class Interpreter:
-    def __init__(self,inputProgram):
-        self.tokenizer = Scanner(inputProgram)
-        self.globals = Enviorment()
-        self.env  = self.globals
-        # defining in-built functions 
-        self.globals.define("clock",Clock())
-        self.tokens,self.errorsInScanning = self.tokenize()
-        self.parser = Parser(self.tokens)
-        
-    def tokenize(self):
-        scannerResult = self.tokenizer.scan_tokens()
-        return scannerResult['tokens'] , scannerResult['errors']
+
+
+class Visitor:
+    def visit(self,node):
+        method_name = f'visit_{type(node).__name__}'
+        visitor = getattr(self,method_name,self.generic_visit)
+        return visitor(node)
     
-    def parseTokens(self,parseTokenOnly=False):
-        return self.parser.parse(parseTokenOnly=parseTokenOnly),self.parser.errors()
+    def generic_visit(self,node):
+        pass
+
+class FunctionType(Enum):
+    NONE = auto()
+    FUNCTION = auto()
+
+class ResolverError(RuntimeError):
+    pass
+
+class Resolver(Visitor):
+    def __init__(self,interpreter):
+        self.interpreter = interpreter
+        self.scopes = [] # a stack of dicts repersenting scopes
+        self.current_function = FunctionType.NONE
+        self.had_error = False
+
+    def error(self,token,message):
+        line = token.line if hasattr(token,'line') else 'N/A'
+        sys.stderr.write(f"[line {line}] Error: {message}\n")
+        self.had_error = True
+    
+    def _begin_scope(self):
+        self.scopes.append({})
+
+    def _end_scope(self):
+        self.scopes.pop()
+
+    def resolve(self,statements):
+        for statement in statements:
+            self.visit(statement)
+    
+    def _declare(self,name_token):
+        if not self.scopes:
+            return
+        scope = self.scopes[-1]
+        if name_token.lexeme in scope:
+            self.error(name_token,"Already a variable with this name in this scope.")
+        scope[name_token.lexeme] = False # declared 'but not ready'
+    def _define(self,name_token):
+        if not self.scopes:
+            return
+        self.scopes[-1][name_token.lexeme] = True
+
+    def _resolve_local(self,expr,name_token):
+        for i in range(len(self.scopes) - 1,-1,-1):
+            if name_token.lexeme in self.scopes[i]:
+                distance = len(self.scopes) - i - 1
+                self.interpreter.resolve(expr,distance)
+                return
+        # If not foumd, we assume it's global. The interpreter will handle it .
+
+    def visit_block(self,stmt):
+        self._begin_scope()
+        self.resolve(stmt.declarations)
+        self._end_scope()
+    
+    def visit_varStmt(self,stmt):
+        self._declare(stmt.identifier)
+        if stmt.value is not None:
+            self.visit(stmt.value)
+        self._define(stmt.identifier)
+    
+    def visit_function(self,stmt):
+        self._declare(stmt.name)
+        self._define(stmt.name)
+
+        self._resolve_function(stmt,FunctionType.FUNCTION)
+    
+    def _resolve_function(self,func_node,func_type):
+        enclosing_function = self.current_function
+        self.current_function = func_type
+
+        self._begin_scope()
+        for param in func_node.params:
+            self._declare(param)
+            self._define(param)
+        self.visit(func_node.body)
+        self._end_scope()
+
+        self.current_function = enclosing_function
+
+    def visit_Asign(self,expr):
+        self.visit(expr.value) # Resolve the assigned value
+        self._resolve_local(expr,expr.name)
+
+    def visit_literal(self,expr):
+        if expr.type == 'IDENTIFIER':
+            name_token = expr.value
+            if self.scopes and self.scopes[-1].get(name_token.lexeme) is False:
+                self.error(name_token,"Can't read local variable in its own initializer")
+            self._resolve_local(expr,name_token)
+    def visit_return(self,stmt):
+        if self.current_function == FunctionType.NONE:
+            self.error(stmt.keyword,"Can't return from top-level code.")
+        if stmt.value is not None:
+            self.visit(stmt.value)
+
+    def visit_exprStmt(self,stmt):
+        self.visit(stmt.expr)
+    
+    def visit_printStmt(self,stmt):
+        self.visit(stmt.expr)
+    
+    def visit_ifStmt(self,stmt):
+        self.visit(stmt.condition)
+        self.visit(stmt.ifBranch)
+        if stmt.elseBranch is not None:
+            self.visit(stmt.elseBranch)
+    def visit_whileStmt(self,stmt):
+        self.visit(stmt.condition)
+        self.visit(stmt.stmt)
+
+    def visit_binary(self,expr):
+        self.visit(expr.left)
+        self.visit(expr.right)
+
+    def visit_LogicOpertators(self,expr):
+        self.visit(expr.leftExpr)
+        self.visit(expr.rightExpr)
+
+    def visit_unary(self,expr):
+        self.visit(expr.right)
+
+    def visit_call(self,expr):
+        self.visit(expr.callee)
+        for argument in expr.arguments:
+            self.visit(argument)
+    
+
+
+
+
+
+
+class Interpreter(Visitor):
+    def __init__(self):
+        self.globals = Enviorment()
+        self.enviorment = self.globals
+        self.locals = {}
+
+        self.globals.define("clock",Clock())
+
+    def interpret(self,source_code):
+        scanner = Scanner(source_code)
+        tokens, scan_errors = scanner.scan_tokens()['tokens'], scanner.scan_tokens()['errors']
+
+        if scan_errors:
+            for err in scan_errors:
+                print(err,file=sys.stderr)
+            sys.exit(64)
+        
+        parser = Parser(tokens)
+        statements,parse_errors = parser.parse(), parser.errors()
+        if parse_errors:
+            for err in parse_errors:
+                print(err,file=sys.stderr)
+            sys.exit(65)
+
+        resolver = Resolver(self)
+        resolver.resolve(statements)
+
+        if resolver.had_error:
+            sys.exit(65)
+
+        try:
+            for statement in statements:
+                self.executeStmt(statement)
+        except (RuntimeError,NameError) as e:
+            print(e,file=sys.stderr)
+            sys.exit(70)
+
+    def resolve(self,expr,depth):
+        self.locals[expr] = depth
+
+   
 
     def isTruthy(self,obj):
         if obj is None:
@@ -778,12 +960,16 @@ class Interpreter:
         value = self.evaluateNode(stmt.value) if stmt.value != None else None
         raise ReturnExcep(value)
 
-    def executeBlock(self,block: Block):
-        stmts=  block.declarations
-        prevEnv = self.env
-        newEnv = Enviorment(parent=prevEnv)
-        self.execute(stmts,newEnv)
-        self.env = prevEnv
+    def executeBlock(self,block: Block,enviorment):
+        prevEnv = self.enviorment
+        try:
+            self.enviorment = enviorment
+            for statement in block.declarations:
+                if statement: 
+                    self.executeStmt(statement)
+        finally:
+            self.enviorment = prevEnv
+
 
     def executeIfStmt(self,stmt: IfStmt):
         if (self.isTruthy(self.evaluateNode(stmt.condition))):
@@ -820,7 +1006,9 @@ class Interpreter:
         elif isinstance(stmt, ExprStmt):
             self.evaluateNode(stmt.expr)
         elif isinstance(stmt,VarStmt):
-            value = self.evaluateNode(stmt.value)
+            value = None
+            if stmt.value is not None:
+                value = self.evaluateNode(stmt.value)
             self.env.define(str(stmt.identifier),value)
         elif isinstance(stmt,Block):
             self.executeBlock(stmt)
@@ -835,14 +1023,7 @@ class Interpreter:
         elif isinstance(stmt,Return):
             self.executeReturn(stmt)
 
-    def execute(self, stmts,env: Enviorment = None):
-        prevEnv = self.env
-        for stmt in stmts:
-            try:
-                self.env = env if env else prevEnv
-                self.executeStmt(stmt)
-            finally:
-                self.env = prevEnv
+    
 
     def executeLogicalExpr(self,node: LogicOperators):
         left = self.evaluateNode(node.leftExpr)
@@ -854,16 +1035,18 @@ class Interpreter:
                 return left
         return self.evaluateNode(node.rightExpr)
             
-    def evaluateNode(self,node: Expr,env: Enviorment = None):
-        if env:
-            self.env = env
+    def evaluateNode(self,node: Expr):
+        
         if isinstance(node,Literal):
             if node.type == 'NUMBER':
                 return float(node.value)
             if node.type == 'IDENTIFIER':
+                distance = self.locals.get(node)
                 try:
-                    val = self.env.accessVar(str(node.value))
-                    return val
+                    if distance is not None:
+                        return self.enviorment.accessVarAt()
+                    else:
+                        return self.globals.accessVar(node.value)
                 except:
                     print(f"name {node.value} does not exists",file=sys.stderr)
                     sys.exit(70)
@@ -967,38 +1150,25 @@ class Interpreter:
                 
         if isinstance(node,Asgin):
             value = self.evaluateNode(node.value)
-            self.env.assign(str(node.name), value)
+            distance = self.locals.get(node)
+            if distance is not None:
+                self.enviorment.assignAt(distance,node.name,value)
+            else:
+                self.globals.assign(node.name,value)
             return value 
         if isinstance(node,LogicOperators):
             out = self.executeLogicalExpr(node)
             return out
         if isinstance(node,Call):
             return self.executeCall(node)
+        return None # for fall back
 
                     
-    def get_output(self,node: Expr,env: Enviorment):
-        evalExpr = self.evaluateNode(node,env)
-        return normalize_output(evalExpr)
     
-    def run(self,shell=False):
-        if shell:
-            return self.get_output(self.parseTokens(parseTokenOnly=True)[0],self.globals)
-        else:    
-            parsedResult,erros = self.parseTokens()
-            if erros:
-                for err in erros:
-                    print(err,file=sys.stderr)
-                sys.exit(65)
-            if parsedResult:
-                try:
-                    self.execute(parsedResult)
-                except (RuntimeError,NameError) as e:
-                    print(e,file=sys.stderr)
-                    sys.exit(70)
 
 
 
-
+       
 
 
 def main():
@@ -1016,7 +1186,7 @@ def main():
         exit(1)
 
 
-    interpreter = Interpreter(list(file_contents))
+    interpreter = Interpreter()
 
 
     match command:
@@ -1041,7 +1211,7 @@ def main():
                 sys.exit(65)
             sys.exit(0)
         case "run":
-            interpreter.run()
+            interpreter.interpret(list(file_contents))
             sys.exit(0)
         case "evaluate":
             print(interpreter.run(shell=True))
