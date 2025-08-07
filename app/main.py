@@ -920,7 +920,7 @@ class Interpreter(Visitor):
         if scan_errors:
             for err in scan_errors:
                 print(err, file=sys.stderr)
-            sys.exit(70)
+            sys.exit(64)
 
         parser = Parser(tokens)
         statements = parser.parse()
@@ -929,13 +929,13 @@ class Interpreter(Visitor):
         if parse_errors:
             for err in parse_errors:
                 print(err, file=sys.stderr)
-            sys.exit(70)
+            sys.exit(65)
 
         resolver = Resolver(self)
         resolver.resolve(statements)
 
         if resolver.had_error:
-            sys.exit(70)
+            sys.exit(65)
 
         try:
             for statement in statements:
