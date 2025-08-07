@@ -994,8 +994,8 @@ class Interpreter(Visitor):
         return func.call(self,arguments)
 
     def executeDeclaration(self,stmt: Function):
-        loxCallableFunc = LoxFunction(stmt,self.env)
-        self.env.define(stmt.name.lexeme,loxCallableFunc)
+        loxCallableFunc = LoxFunction(stmt,self.enviorment)
+        self.enviorment.define(stmt.name.lexeme,loxCallableFunc)
         return None
 
     
@@ -1009,7 +1009,7 @@ class Interpreter(Visitor):
             value = None
             if stmt.value is not None:
                 value = self.evaluateNode(stmt.value)
-            self.env.define(str(stmt.identifier),value)
+            self.enviorment.define(str(stmt.identifier),value)
         elif isinstance(stmt,Block):
             self.executeBlock(stmt)
         elif isinstance(stmt,IfStmt):
