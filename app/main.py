@@ -920,7 +920,7 @@ class Interpreter(Visitor):
         if scan_errors:
             for err in scan_errors:
                 print(err, file=sys.stderr)
-            sys.exit(64)
+            sys.exit(70)
 
         parser = Parser(tokens)
         statements = parser.parse()
@@ -929,18 +929,18 @@ class Interpreter(Visitor):
         if parse_errors:
             for err in parse_errors:
                 print(err, file=sys.stderr)
-            sys.exit(65)
+            sys.exit(70)
 
         resolver = Resolver(self)
         resolver.resolve(statements)
 
         if resolver.had_error:
-            sys.exit(65)
+            sys.exit(70)
 
         try:
             for statement in statements:
                 self.executeStmt(statement)
-        except (RuntimeError, NameError) as e:
+        except Exception as e:
             print(e, file=sys.stderr)
             sys.exit(70)
 
@@ -1139,7 +1139,7 @@ def main():
     if command not in ["run","tokenize","parse"]:
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
-        
+
 
     interpreter = Interpreter()
     interpreter.interpret(list(file_contents))
