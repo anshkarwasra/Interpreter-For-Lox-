@@ -1,1 +1,1 @@
-print false * (60 + 83);
+-true;

@@ -1100,6 +1100,8 @@ class Interpreter(Visitor):
         if op_type == "-":
             if not isinstance(right, (int, float)):
                 raise RuntimeError("Operand must be a number.")
+            elif isinstance(right,bool):
+                raise RuntimeError("Operand must be a number.")
             return -float(right)
         if op_type == "!":
             return not self.isTruthy(right)
