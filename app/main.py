@@ -925,7 +925,6 @@ class Interpreter(Visitor):
 
     def interpret(self, source_code,flag):
         scanner = Scanner(source_code)
-        # FIX: Call scan_tokens() only once for efficiency.
         scan_result = scanner.scan_tokens()
         tokens, scan_errors = scan_result['tokens'], scan_result['errors']
 
