@@ -911,12 +911,11 @@ class Interpreter(Visitor):
 
         self.globals.define("clock", Clock())
 
-    def interpret(self, source_code,flags):
+    def interpret(self, source_code):
         scanner = Scanner(source_code)
         # FIX: Call scan_tokens() only once for efficiency.
         scan_result = scanner.scan_tokens()
         tokens, scan_errors = scan_result['tokens'], scan_result['errors']
-        
 
         if scan_errors:
             for err in scan_errors:
@@ -927,18 +926,10 @@ class Interpreter(Visitor):
         statements = parser.parse()
         parse_errors = parser.errors()
 
-
-
         if parse_errors:
             for err in parse_errors:
                 print(err, file=sys.stderr)
             sys.exit(65)
-
-        match flags:
-            case "tokenize":
-                return tokens
-            case "parse":
-                return statements
 
         resolver = Resolver(self)
         resolver.resolve(statements)
@@ -1061,7 +1052,6 @@ class Interpreter(Visitor):
         if node.type == "NUMBER":
             return float(node.value)
         if node.type == "IDENTIFIER":
-            # FIX: This is the core logic fix. Use the resolved distance to look up the variable.
             distance = self.locals.get(node)
             name_token = node.value  # The value is the Token
             if distance is not None:
@@ -1091,15 +1081,23 @@ class Interpreter(Visitor):
         right = self.evaluateNode(node.right)
         op_type = node.operator
 
-        if op_type in ('+', '-', '*', '/', '>', '>=', '<', '<='):
+        # FIX: Re-introduced string concatenation and number addition logic for '+'
+        if op_type == '+':
+            if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+                return float(left) + float(right)
+            if isinstance(left, str) and isinstance(right, str):
+                return left + right
+            raise RuntimeError("Operands for '+' must be two numbers or two strings.")
+
+        # Check for numeric operands for other math operators
+        if op_type in ('-', '*', '/', '>', '>=', '<', '<='):
             if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
-                raise RuntimeError("Operands must be numbers.")
+                raise RuntimeError(f"Operands for '{op_type}' must be numbers.")
         
-        if op_type == '+': return float(left) + float(right)
         if op_type == '-': return float(left) - float(right)
         if op_type == '*': return float(left) * float(right)
         if op_type == '/': 
-            if right == 0: raise RuntimeError("Division by zero.")
+            if float(right) == 0.0: raise RuntimeError("Division by zero.")
             return float(left) / float(right)
         
         if op_type == '>': return left > right
@@ -1110,7 +1108,7 @@ class Interpreter(Visitor):
         if op_type == '==': return left == right
         if op_type == '!=': return left != right
 
-        return None
+        return None # Should be unreachable
         
     def eval_asgin(self, node: Asgin):
         value = self.evaluateNode(node.value)
@@ -1141,9 +1139,10 @@ def main():
     if command not in ["run","tokenize","parse"]:
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
+        
 
     interpreter = Interpreter()
-    interpreter.interpret(list(file_contents),command)
+    interpreter.interpret(list(file_contents))
 
 
 if __name__ == "__main__":
