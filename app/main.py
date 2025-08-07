@@ -1173,7 +1173,7 @@ def main():
     with open(filename) as file:
         file_contents = file.read()
 
-    if command not in ["run","tokenize","evaluate"]:
+    if command not in ["run","tokenize","evaluate","parse"]:
         print(f"Unknown command: {command}", file=sys.stderr)
         exit(1)
 
