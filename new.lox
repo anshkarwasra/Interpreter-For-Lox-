@@ -1,13 +1,1 @@
-var variable = "global";
-
-{
-  fun f() {
-    print variable;
-  }
-
-  f();
-
-  var variable = "local";
-
-  f();
-}
+print false * (60 + 83);

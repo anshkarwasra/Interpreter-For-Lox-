@@ -1085,6 +1085,9 @@ class Interpreter(Visitor):
         if op_type == '+':
             if isinstance(left, (int, float)) and isinstance(right, (int, float)):
                 return float(left) + float(right)
+            if isinstance(left,bool) or isinstance(right,bool):
+                raise RuntimeError("Operands for '+' must be two numbers or two strings.")
+                
             if isinstance(left, str) and isinstance(right, str):
                 return left + right
             raise RuntimeError("Operands for '+' must be two numbers or two strings.")
@@ -1092,6 +1095,8 @@ class Interpreter(Visitor):
         # Check for numeric operands for other math operators
         if op_type in ('-', '*', '/', '>', '>=', '<', '<='):
             if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
+                raise RuntimeError(f"Operands for '{op_type}' must be numbers.")
+            if isinstance(left,bool) or isinstance(right,bool):
                 raise RuntimeError(f"Operands for '{op_type}' must be numbers.")
         
         if op_type == '-': return float(left) - float(right)
