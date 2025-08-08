@@ -1,50 +1,74 @@
-[![progress-banner](https://backend.codecrafters.io/progress/interpreter/517c1c1d-4a1d-449e-b92a-77576b416d18)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# Waifu-Lox: An Interpreter with a Visual Soul
 
-This is a starting point for Python solutions to the
-["Build your own Interpreter" Challenge](https://app.codecrafters.io/courses/interpreter/overview).
+![Language](https://img.shields.io/badge/language-Python-3776AB.svg)
+![Status](https://img.shields.io/badge/status-Interpreter%20Complete-brightgreen.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
-This challenge follows the book
-[Crafting Interpreters](https://craftinginterpreters.com/) by Robert Nystrom.
+A complete, dynamically-typed scripting language interpreter written in Python. Instead of printing to a boring terminal, the ultimate goal of this project is to visualize code execution and output through a real-time, animated 3D character.
 
-In this challenge you'll build an interpreter for
-[Lox](https://craftinginterpreters.com/the-lox-language.html), a simple
-scripting language. Along the way, you'll learn about tokenization, ASTs,
-tree-walk interpreters and more.
 
-Before starting this challenge, make sure you've read the "Welcome" part of the
-book that contains these chapters:
 
-- [Introduction](https://craftinginterpreters.com/introduction.html) (chapter 1)
-- [A Map of the Territory](https://craftinginterpreters.com/a-map-of-the-territory.html)
-  (chapter 2)
-- [The Lox Language](https://craftinginterpreters.com/the-lox-language.html)
-  (chapter 3)
+## About The Project
 
-These chapters don't involve writing code, so they won't be covered in this
-challenge. This challenge will start from chapter 4,
-[Scanning](https://craftinginterpreters.com/scanning.html).
+This project started as an implementation of a Lox-like interpreter, following the principles outlined in "Crafting Interpreters." The backend is a fully-featured tree-walk interpreter capable of handling complex scripts with modern language features.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+The **Unique Selling Proposition (USP)** is the planned front-end: a visual application where an interactive avatar acts as the output medium. She will react to the code, speak the results of `print` statements, and show different emotions for successful execution versus runtime errors, creating a unique and engaging programming experience.
 
-# Passing the first stage
+## Core Interpreter Features
 
-The entry point for your program is in `app/main.py`. Study and uncomment the
-relevant code, and push your changes to pass the first stage:
+The backend interpreter is feature-complete and supports a wide range of programming paradigms.
 
-```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+-   [x] **Full Arithmetic & Logic:** `+`, `-`, `*`, `/`, `!`, `and`, `or`.
+-   [x] **Comparison Operators:** `==`, `!=`, `<`, `>`, `<=`, `>=`.
+-   [x] **Control Flow:** `if`/`else` statements, `while` and `for` loops.
+-   [x] **Variables:** Global and local variable support with `var`.
+-   [x] **Lexical Scoping:** Proper block-level scope is handled by a static resolver.
+-   [x] **First-Class Functions:**
+    -   Declare named functions with `fun`.
+    -   Functions are objects that can be passed as arguments.
+    -   Support for **closures** (functions that capture their enclosing environment).
+    -   Support for **recursion**.
+-   [x] **Data Types:** Numbers, Strings, Booleans, and `nil`.
+-   [x] **Built-in Functions:** A native `clock()` function is included.
+
+## Project Roadmap
+
+The project is divided into two main phases:
+
+1.  ✅ **Phase 1: The Interpreter "Brain" (Complete)**
+    * The core engine for parsing and executing code is finished and robust.
+
+2.  ▶️ **Phase 2: The Animated "Body" (In Progress)**
+    * Develop the visual front-end application.
+    * Implement the communication protocol (JSON over stdout) to link the interpreter to the front-end.
+    * Design and implement the "Animation API" for character actions (`speak`, `emote`, `think`, etc.).
+    * Integrate a real-time 3D model (e.g., a VTuber `.vrm` model) using a dedicated graphics library or game engine.
+
+## Usage
+
+To run a script using the core interpreter:
+
+```bash
+python your_program.sh run path/to/your/script.lox
 ```
 
-Time to move on to the next stage!
+### Example Script (`factorial.lox`)
 
-# Stage 2 & beyond
+This example demonstrates functions, recursion, and control flow.
 
-Note: This section is for stages 2 and beyond.
+```lox
+fun factorial(n) {
+  if (n <= 1) {
+    return 1;
+  }
+ 
+  return n * factorial(n - 1);
+}
 
-1. Ensure you have `python (3.12)` installed locally
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `app/main.py`.
-3. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+print "The factorial of 5 is:";
+print factorial(5); // Expected output: 120
+```
+
+## License
+
+This project is licensed under the MIT License. See the `LICENSE` file for details.
