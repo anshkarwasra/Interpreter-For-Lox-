@@ -2,7 +2,6 @@
 
 ![Language](https://img.shields.io/badge/language-Python-3776AB.svg)
 ![Status](https://img.shields.io/badge/status-Interpreter%20Complete-brightgreen.svg)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
 A complete, dynamically-typed scripting language interpreter written in Python. Instead of printing to a boring terminal, the ultimate goal of this project is to visualize code execution and output through a real-time, animated 3D character.
 
